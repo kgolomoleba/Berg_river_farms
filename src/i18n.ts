@@ -108,6 +108,8 @@ const en = {
   'farms.toMap': 'Map & add farms ↓',
   // welcome
   'welcome.title': 'Welcome! Three steps:',
+  'welcome.example': 'See an example farm',
+  'welcome.exampleHint': 'A real farm near Paarl, with its boundary and satellite readings.',
   'welcome.1': 'Find your farm: use your location or pick your town.',
   'welcome.2':
     'Tap inside your farm on the map. Its outline and size load by themselves.',
@@ -380,6 +382,8 @@ const af: Record<Key, string> = {
   'farms.switch': 'Kies ’n plaas',
   'farms.toMap': 'Kaart en plase byvoeg ↓',
   'welcome.title': 'Welkom! Drie stappe:',
+  'welcome.example': 'Wys ’n voorbeeldplaas',
+  'welcome.exampleHint': '’n Regte plaas naby Paarl, met sy grens en satellietlesings.',
   'welcome.1': 'Vind jou plaas: gebruik jou ligging of kies jou dorp.',
   'welcome.2':
     'Tik binne-in jou plaas op die kaart. Die grens en grootte laai vanself.',

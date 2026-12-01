@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import Account from './Account'
+import Icon from './Icon'
 import AllFarms from './AllFarms'
 import { DialogProvider, useDialog } from './Dialog'
 import FarmView from './FarmView'
@@ -46,6 +47,13 @@ import { fetchCoverHistory, seasonPattern } from './history'
 import { store as dataCache } from './net'
 import OfflineBanner from './OfflineBanner'
 import { useFarms, type Notice } from './useFarms'
+
+/**
+ * A real farm to show a first-time visitor: farmland just south of Paarl
+ * (Surveyor-General "Farm RE/750, Paarl", ~51 ha), checked to have a
+ * boundary and clear Sentinel-2 readings. Added exactly as a map tap would.
+ */
+const EXAMPLE_FARM = { lat: -33.8, lon: 18.9 }
 
 function farmFromFeature(f: BoundaryFeature, source: Farm['source']): Farm {
   const [lon, lat] = interiorPoint(f.boundary)
@@ -358,6 +366,18 @@ function Main({ onLang }: { onLang: (l: Lang) => void }) {
                 <li>{t('welcome.2')}</li>
                 <li>{t('welcome.3')}</li>
               </ol>
+              <div className="welcome-example">
+                <button
+                  type="button"
+                  className="primary"
+                  disabled={picking}
+                  onClick={() => onMapClick(EXAMPLE_FARM.lat, EXAMPLE_FARM.lon)}
+                >
+                  <Icon name="sparkles" />
+                  {picking ? t('find.lookingUp') : t('welcome.example')}
+                </button>
+                <span className="hint">{t('welcome.exampleHint')}</span>
+              </div>
               {store.supabase && !session && (
                 <p className="hint">{t('welcome.signIn')}</p>
               )}

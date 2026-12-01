@@ -1782,3 +1782,15 @@ button.primary, .actions button:first-child { box-shadow: 0 6px 16px color-mix(i
 .map.leaflet-dragging {
   cursor: grabbing;
 }
+
+/* first visit: one tap to a real example farm */
+.welcome-example {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-top: 18px;
+}
+.welcome-example .hint {
+  margin: 0;
+}
