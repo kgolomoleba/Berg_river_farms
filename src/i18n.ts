@@ -15,7 +15,7 @@ const en = {
   'app.offline':
     "You're offline. You can still look at farms you've already opened.",
   'app.howItWorks':
-    'How it works: green cover comes from NASA satellite readings and is best read as a trend, not an exact figure. Weather comes from Open-Meteo, farm boundaries from the Surveyor-General. Data you have looked at is kept on this device so it opens faster.',
+    'How it works: green cover comes from satellite readings (Sentinel-2 at 10 m, or NASA MODIS where needed) and is best read as a trend, not an exact figure. Weather comes from Open-Meteo, farm boundaries from the Surveyor-General. Data you have looked at is kept on this device so it opens faster.',
   // account
   'account.signIn': 'Sign in to save farms',
   'account.signOut': 'Sign out',
@@ -294,7 +294,7 @@ const af: Record<Key, string> = {
   'app.offline':
     'Jy is vanlyn. Jy kan nog plase bekyk wat jy reeds oopgemaak het.',
   'app.howItWorks':
-    'Hoe dit werk: groenbedekking kom van NASA-satellietlesings en lees die beste as ’n neiging, nie ’n presiese syfer nie. Die weer kom van Open-Meteo, plaasgrense van die Landmeter-generaal. Data wat jy bekyk het, word op hierdie toestel gehou sodat dit vinniger oopmaak.',
+    'Hoe dit werk: groenbedekking kom van satellietlesings (Sentinel-2 teen 10 m, of NASA MODIS waar nodig) en lees die beste as ’n neiging, nie ’n presiese syfer nie. Die weer kom van Open-Meteo, plaasgrense van die Landmeter-generaal. Data wat jy bekyk het, word op hierdie toestel gehou sodat dit vinniger oopmaak.',
   'account.signIn': 'Teken in om plase te stoor',
   'account.signOut': 'Teken uit',
   'account.email': 'Jou e-posadres',
