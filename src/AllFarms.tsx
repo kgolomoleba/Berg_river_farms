@@ -158,12 +158,16 @@ export default function AllFarms({
             </thead>
             <tbody>
               {sorted.map((r) => (
-                <tr
-                  key={r.farm.id}
-                  onClick={() => onSelect(r.farm.id)}
-                  className="clickable"
-                >
-                  <td>{r.farm.name}</td>
+                <tr key={r.farm.id}>
+                  <td>
+                    <button
+                      type="button"
+                      className="row-link"
+                      onClick={() => onSelect(r.farm.id)}
+                    >
+                      {r.farm.name}
+                    </button>
+                  </td>
                   {r.stats ? (
                     <>
                       <td>{fmt(r.stats[0].meanCover)}%</td>
