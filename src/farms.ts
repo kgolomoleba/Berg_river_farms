@@ -1,7 +1,7 @@
 import type { DiaryEntry } from './store'
 import type { MultiPolygon } from './geo'
 import { DEMO_FARMS } from './demo'
-import { CFM_SG_SERVICE } from './boundaries'
+import { SG_SERVICE } from './boundaries'
 
 export type Farm = {
   id: string
@@ -69,9 +69,9 @@ export function saveUserFarms(farms: Farm[]) {
 const LAYER_KEY = 'berg-river:cfm-layer'
 export function loadLayerUrl(): string {
   try {
-    return localStorage.getItem(LAYER_KEY) ?? CFM_SG_SERVICE
+    return localStorage.getItem(LAYER_KEY) ?? SG_SERVICE
   } catch {
-    return CFM_SG_SERVICE
+    return SG_SERVICE
   }
 }
 export function saveLayerUrl(url: string) {

@@ -49,13 +49,16 @@ export function nameFrom(
 }
 
 /**
- * Cape Farm Mapper's own Surveyor-General service and the layers it checks when
- * you click the map (farm portions, erven and other land parcels).
- * Source: gis.elsenburg.com/apps/cfm/src/cfm-identify.js
+ * The Western Cape Government's own Surveyor-General farm boundaries,
+ * from its public Spatial Data Warehouse (no token, sends CORS headers,
+ * confirmed with real farm portions e.g. near Paarl and Tulbagh). Cape Farm
+ * Mapper shows the same underlying data, but through a service of its own
+ * (`server3/.../DOA-SG`) that needs a token its own site fetches for itself,
+ * so the app uses this open one instead. Layers: Farm Portions (2), Farms (3).
  */
-export const CFM_SG_SERVICE =
-  'https://gis.westerncape.gov.za/server3/rest/services/DOA-SG/WC_All_Layers/MapServer'
-export const CFM_SG_LAYERS = [7, 8, 9, 10, 11, 3, 4, 6]
+export const SG_SERVICE =
+  'https://gis.westerncape.gov.za/server2/rest/services/SpatialDataWarehouse/SG_PlanningCadastre/MapServer'
+export const SG_LAYERS = [2, 3]
 
 /**
  * Clean a pasted ArcGIS address down to ".../MapServer/<id>" (one layer) or
@@ -81,7 +84,7 @@ export function boundariesAt(
 }
 
 const unreachable =
-  'the browser could not reach the Cape Farm Mapper service (it may be down, or not allow requests from other websites). Try importing a KML or GeoJSON file instead.'
+  'the browser could not reach the farm boundary service (it may be down, or not allow requests from other websites). Try importing a KML or GeoJSON file instead.'
 
 export async function identifyArcgisAt(
   serviceUrl: string,
@@ -89,8 +92,7 @@ export async function identifyArcgisAt(
   lon: number
 ): Promise<BoundaryFeature[]> {
   const d = 0.01
-  const layers =
-    serviceUrl === CFM_SG_SERVICE ? `all:${CFM_SG_LAYERS.join(',')}` : 'all'
+  const layers = serviceUrl === SG_SERVICE ? `all:${SG_LAYERS.join(',')}` : 'all'
   const q = new URLSearchParams({
     geometry: `${lon},${lat}`,
     geometryType: 'esriGeometryPoint',

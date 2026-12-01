@@ -54,13 +54,17 @@ only from the 250 m satellite pixels whose centres fall inside the boundary
 
 Two ways to add boundaries, both under **Farm boundaries** in the sidebar:
 
-1. **Cape Farm Mapper (default, no setup).** Click inside a farm on the map.
-   The app asks Cape Farm Mapper's own Surveyor-General service
-   (`gis.westerncape.gov.za/server3/rest/services/DOA-SG/WC_All_Layers/MapServer`,
-   the same layers CFM checks when you click its map) which parcel contains that
-   spot and adds it with its name and area. Where a farm and its portions
-   overlap, it picks the smallest one (the portion you clicked). A different
-   ArcGIS service or layer can be pasted in instead.
+1. **Surveyor-General data (default, no setup).** Click inside a farm on the
+   map. The app asks the Western Cape Government's own public Spatial Data
+   Warehouse
+   (`gis.westerncape.gov.za/server2/rest/services/SpatialDataWarehouse/SG_PlanningCadastre/MapServer`,
+   layers "Farm Portions" and "Farms" — no token needed, confirmed with real
+   farm boundaries) which parcel contains that spot and adds it with its name
+   and area. Where a farm and its portions overlap, it picks the smallest one
+   (the portion you clicked). Cape Farm Mapper shows the same underlying data
+   through a service of its own that needs a token its own site fetches for
+   itself, so this app uses the open one instead. A different ArcGIS service
+   or layer can be pasted in instead.
 2. **Import a file**: KML (e.g. from Google Earth or a Cape Farm Mapper export)
    or GeoJSON. Every polygon becomes a farm.
 

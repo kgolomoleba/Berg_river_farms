@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import FarmMap, { type MapFocus } from './FarmMap'
 import { TOWNS } from './area'
-import { CFM_SG_SERVICE } from './boundaries'
+import { SG_SERVICE } from './boundaries'
 import { useDialog } from './Dialog'
 import type { Farm } from './farms'
 import type { MultiPolygon } from './geo'
@@ -190,7 +190,7 @@ export default function Sidebar(p: Props) {
           <summary>{t('farms.advanced')}</summary>
           <input
             type="url"
-            placeholder={CFM_SG_SERVICE}
+            placeholder={SG_SERVICE}
             value={p.layerInput}
             onChange={(e) => p.onLayerInput(e.target.value)}
             disabled={p.picking}
@@ -200,13 +200,13 @@ export default function Sidebar(p: Props) {
             <p className="notice small error">{t('farms.badService')}</p>
           )}
           <p className="hint">
-            {p.layerUrl === CFM_SG_SERVICE ? (
+            {p.layerUrl === SG_SERVICE ? (
               t('farms.cfm')
             ) : (
               <button
                 type="button"
                 className="link"
-                onClick={() => p.onLayerInput(CFM_SG_SERVICE)}
+                onClick={() => p.onLayerInput(SG_SERVICE)}
               >
                 {t('farms.useCfm')}
               </button>

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest'
 import {
-  CFM_SG_SERVICE,
+  SG_SERVICE,
   nameFrom,
   normaliseLayerUrl,
   readBoundaryFile,
@@ -9,12 +9,12 @@ import {
 
 describe('normaliseLayerUrl', () => {
   it('keeps a whole MapServer or a single layer, dropping query strings', () => {
-    expect(normaliseLayerUrl(CFM_SG_SERVICE)).toBe(CFM_SG_SERVICE)
-    expect(
-      normaliseLayerUrl(`${CFM_SG_SERVICE}/identify?f=json&geometry=1,2`)
-    ).toBe(CFM_SG_SERVICE)
-    expect(normaliseLayerUrl(`${CFM_SG_SERVICE}/7/query?where=1%3D1`)).toBe(
-      `${CFM_SG_SERVICE}/7`
+    expect(normaliseLayerUrl(SG_SERVICE)).toBe(SG_SERVICE)
+    expect(normaliseLayerUrl(`${SG_SERVICE}/identify?f=json&geometry=1,2`)).toBe(
+      SG_SERVICE
+    )
+    expect(normaliseLayerUrl(`${SG_SERVICE}/7/query?where=1%3D1`)).toBe(
+      `${SG_SERVICE}/7`
     )
     expect(
       normaliseLayerUrl('https://x.org/arcgis/rest/services/A/FeatureServer/0')
