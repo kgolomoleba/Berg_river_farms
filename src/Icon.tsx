@@ -18,6 +18,7 @@ export type IconName =
   | 'checkCircle'
   | 'alertCircle'
   | 'minusCircle'
+  | 'pencil'
 
 export default function Icon({
   name,
@@ -140,6 +141,12 @@ export default function Icon({
           <circle cx="12" cy="12" r="9" />
           <path d="M12 7.5v5.5" />
           <path d="M12 16.5h.01" />
+        </svg>
+      )
+    case 'pencil':
+      return (
+        <svg {...common}>
+          <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z" />
         </svg>
       )
     case 'minusCircle':

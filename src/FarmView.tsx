@@ -207,6 +207,7 @@ export default function FarmView(p: Props) {
           type="button"
           onClick={exportCsv}
           disabled={!p.data.weather.data && !p.data.ndvi.data}
+          title={t('farm.downloadHint')}
         >
           <Icon name="download" /> {t('farm.download')}
         </button>
@@ -287,18 +288,19 @@ function FarmHeader({
             className="link rename-btn no-print"
             onClick={() => setEditing(true)}
           >
+            <Icon name="pencil" />
             {t('farm.rename')}
           </button>
         </h2>
       )}
-      <div className="chips">
+      <div className="facts">
         {farm.boundary ? (
           <>
-            <span className="chip">
+            <span className="fact">
               <Icon name="ruler" />
               {fmtHa(farm.areaHa)}
             </span>
-            <span className="chip">
+            <span className="fact">
               <Icon name="layers" />
               {t(
                 farm.source === 'file' ? 'farm.meta.file' : 'farm.meta.cfm'
@@ -307,11 +309,11 @@ function FarmHeader({
           </>
         ) : (
           <>
-            <span className="chip">
+            <span className="fact">
               <Icon name="target" />
               {t('farm.chip.point')}
             </span>
-            <label className="chip chip-select">
+            <label className="fact fact-select">
               <Icon name="ruler" />
               <select
                 value={size}
@@ -324,7 +326,7 @@ function FarmHeader({
             </label>
           </>
         )}
-        <label className="chip chip-select no-print">
+        <label className="fact fact-select no-print">
           <Icon name="leaf" />
           <select
             value={farm.season ?? 'winter'}
@@ -336,7 +338,7 @@ function FarmHeader({
             <option value="year">{t('season.year')}</option>
           </select>
         </label>
-        <span className="chip print-only">
+        <span className="fact print-only">
           <Icon name="leaf" />
           {t(`season.${farm.season ?? 'winter'}`)}
         </span>
@@ -568,24 +570,35 @@ function Figure({ f, names, t }: { f: Fig; names: [string, string]; t: T }) {
     : small
       ? t('fig.same_as', { a: names[0] })
       : `${Math.abs(diff).toFixed(digits)} ${t(diff > 0 ? 'fig.more_than' : 'fig.less_than', { a: names[0] })}`
+  const unit = f.unit ? ` ${f.unit}` : ''
+  // A change in a percentage is in points (27% -> 17% is 10 points, not 10%).
+  const deltaUnit = f.unit === '%' ? ` ${t('unit.points')}` : unit
   return (
     <div
       className={`figure ${good === true ? 'good' : good === false ? 'bad' : ''}`}
     >
       <div className="figure-label">{t(f.key)}</div>
-      <div className="figure-main">
-        <span className="figure-value">
-          {fmt(f.b)}
-          <small> {f.unit}</small>
+      <div className="figure-value">
+        {fmt(f.b)}
+        {f.unit && <small>{f.unit}</small>}
+      </div>
+      <div className="figure-foot">
+        {known && (
+          <span className="delta" title={words} aria-label={words}>
+            {small ? (
+              t('fig.noChange')
+            ) : (
+              <>
+                {arrow} {Math.abs(diff).toFixed(digits)}
+                {deltaUnit}
+              </>
+            )}
+          </span>
+        )}
+        <span className="figure-prev">
+          {names[0]}: {fmt(f.a)}
+          {unit}
         </span>
-        <span className="figure-period">{names[1]}</span>
-      </div>
-      <div className="figure-change">
-        {arrow && <b aria-hidden="true">{arrow} </b>}
-        {words}
-      </div>
-      <div className="figure-prev">
-        {names[0]}: {fmt(f.a)} {f.unit}
       </div>
     </div>
   )

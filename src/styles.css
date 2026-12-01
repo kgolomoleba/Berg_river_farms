@@ -865,13 +865,13 @@ select:focus-visible,
   font-size: 0.85rem;
   font-weight: 400;
 }
-.chips {
+.facts {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
   margin: 8px 0 0;
 }
-.chip {
+.fact {
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -883,15 +883,15 @@ select:focus-visible,
   font-size: 0.82rem;
   font-weight: 600;
 }
-.chip .icon {
+.fact .icon {
   color: var(--brand);
   flex-shrink: 0;
 }
-.chip-select {
+.fact-select {
   padding: 0 10px 0 10px;
   cursor: pointer;
 }
-.chip-select select {
+.fact-select select {
   background: none;
   border: none;
   padding: 4px 0;
@@ -1377,49 +1377,59 @@ select.big {
   border-radius: 12px;
   padding: 12px 14px;
   box-shadow: var(--shadow);
-  min-height: 118px;
 }
 .figure-label {
   font-size: 0.9rem;
   color: var(--text-2);
   font-weight: 600;
 }
-.figure-main {
+.figure-value {
   display: flex;
   align-items: baseline;
-  gap: 8px;
-  margin-top: 2px;
-}
-.figure-value {
+  gap: 4px;
+  margin: 4px 0 8px;
   font-size: 1.9rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  line-height: 1.15;
+  line-height: 1.1;
 }
 .figure-value small {
-  font-size: 0.95rem;
+  font-size: 0.9rem;
   font-weight: 500;
   color: var(--text-3);
 }
-.figure-period {
-  font-size: 0.85rem;
-  color: var(--text-3);
+.figure-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
 }
-.figure-change {
-  font-size: 0.92rem;
-  font-weight: 600;
-  margin-top: 2px;
+/* The change, as a small pill: green when it's good for the farm, red when
+   it's bad, grey when it hardly moved. */
+.delta {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  background: var(--bg);
+  color: var(--text-2);
 }
-.figure.good .figure-change {
+.figure.good .delta {
+  background: var(--ok-bg);
   color: var(--ok);
 }
-.figure.bad .figure-change {
+.figure.bad .delta {
+  background: var(--error-bg);
   color: var(--error);
 }
 .figure-prev {
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   color: var(--text-3);
-  margin-top: 2px;
+  white-space: nowrap;
 }
 .figures.small .figure {
   min-height: 0;
@@ -1551,14 +1561,13 @@ select.big {
     gap: 8px;
   }
   .figure {
-    padding: 10px;
-    min-height: 112px;
+    padding: 10px 12px;
   }
   .figure-value {
     font-size: 1.55rem;
   }
-  .figure-change {
-    font-size: 0.85rem;
+  .delta {
+    font-size: 0.75rem;
   }
   .verdict-title {
     font-size: 1.15rem;
@@ -1720,4 +1729,51 @@ button.primary, .actions button:first-child { box-shadow: 0 6px 16px color-mix(i
 }
 .pattern-note {
   margin: 10px 0 0;
+}
+
+/* phones: presets wrap instead of hiding off-screen; actions in one row */
+@media (max-width: 600px) {
+  .presets {
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+  .actions {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .actions button {
+    justify-content: center;
+    padding: 8px 6px;
+    font-size: 0.82rem;
+  }
+  .find-row > * {
+    flex: 1 1 100%;
+  }
+}
+
+/* map controls: quieter, rounded, in the app's own style */
+.leaflet-bar {
+  border: 1px solid var(--border) !important;
+  border-radius: 10px !important;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.12) !important;
+}
+.leaflet-bar a {
+  width: 34px !important;
+  height: 34px !important;
+  line-height: 34px !important;
+  background: var(--surface) !important;
+  color: var(--text) !important;
+  border-bottom-color: var(--border) !important;
+  font-size: 18px !important;
+}
+.leaflet-bar a:hover {
+  background: var(--brand-soft) !important;
+}
+.leaflet-control-layers {
+  border: 1px solid var(--border) !important;
+  border-radius: 10px !important;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.12) !important;
+  background: var(--surface) !important;
+  color: var(--text);
 }
