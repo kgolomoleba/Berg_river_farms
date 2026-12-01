@@ -103,3 +103,15 @@ group('verdict wording', () => {
     expect(verdict(at(0.5), at(0.535), '2025').reasons[0]).toMatch(/5 points/)
   })
 })
+
+group('verdict adds up', () => {
+  it('works out the change from the rounded figures it shows', () => {
+    // 53.4% vs 49.6%: raw difference 3.8, but the text shows 50% vs 53%.
+    const at = (cover: number) =>
+      computeStats(weather([1, 1, 1]), [
+        { date: '2025-06-01', ndvi: Math.sqrt(cover / 100) * 0.7 + 0.15 },
+      ])
+    const v = verdict(at(53.4), at(49.6), '2025')
+    expect(v.reasons[0]).toBe('Green cover down 3 points (50% vs 53%).')
+  })
+})

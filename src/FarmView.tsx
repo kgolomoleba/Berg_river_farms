@@ -558,7 +558,10 @@ function Figures({
 function Figure({ f, names, t }: { f: Fig; names: [string, string]; t: T }) {
   const digits = f.d ?? 0
   const fmt = (n: number) => (Number.isFinite(n) ? n.toFixed(digits) : '—')
-  const diff = f.b - f.a
+  // The change between the figures as shown (rounded), so the pill always
+  // matches: 50% vs 53% reads "3 pts", never "4".
+  const shown = (n: number) => Number(n.toFixed(digits))
+  const diff = shown(f.b) - shown(f.a)
   const known = Number.isFinite(diff)
   const small =
     known && Math.abs(diff) < (digits ? 0.5 * 10 ** -digits * 10 : 0.5)

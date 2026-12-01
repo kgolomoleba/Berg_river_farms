@@ -115,7 +115,7 @@ export function describe(
   const out: string[] = []
   const r0 = (n: number) => n.toFixed(0)
   if (Number.isFinite(a.meanCover) && Number.isFinite(b.meanCover)) {
-    const d = b.meanCover - a.meanCover
+    const d = Math.round(b.meanCover) - Math.round(a.meanCover)
     out.push(
       Math.abs(d) < 3
         ? t('sum.coverSame', {
@@ -192,7 +192,8 @@ export function verdict(
   t: T = makeT('en')
 ): Verdict {
   const reasons: string[] = []
-  const cover = b.meanCover - a.meanCover
+  // From the rounded figures shown, so "down 3 points (50% vs 53%)" adds up.
+  const cover = Math.round(b.meanCover) - Math.round(a.meanCover)
   const rainPct =
     a.totalRain > 0 ? ((b.totalRain - a.totalRain) / a.totalRain) * 100 : NaN
   if (Number.isFinite(cover)) {
