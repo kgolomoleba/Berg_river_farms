@@ -209,10 +209,23 @@ select {
   }
 }
 .map {
-  height: 340px;
+  height: 420px;
   border-radius: 10px;
   border: 1px solid var(--border);
   overflow: hidden;
+}
+.leaflet-tooltip.town-label {
+  background: rgb(10 20 10 / 0.55);
+  border: none;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 1px 6px;
+  box-shadow: none;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.6);
+}
+.leaflet-tooltip.town-label::before {
+  display: none;
 }
 .hint {
   font-size: 0.85rem;

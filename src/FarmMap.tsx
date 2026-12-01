@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
+import { TOWNS } from './area'
 import { RIVER_LINE, type Farm } from './farms'
 import type { MultiPolygon } from './geo'
 
@@ -56,15 +57,65 @@ export default function FarmMap({
         attribution: 'Imagery &copy; Esri, Maxar, Earthstar Geographics',
       }
     )
+    const places = L.tileLayer(
+      'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
+      { maxZoom: 19, pane: 'shadowPane' }
+    )
     satellite.addTo(m)
+    places.addTo(m)
     L.control
       .layers({ Satellite: satellite, Map: streets }, undefined, {
         position: 'topright',
       })
       .addTo(m)
+    m.on('baselayerchange', (e: L.LayersControlEvent) => {
+      if (e.layer === streets) places.remove()
+      else places.addTo(m)
+    })
     m.on('click', (e: L.LeafletMouseEvent) =>
       addRef.current(e.latlng.lat, e.latlng.lng)
     )
+    // So the Berg River valley is recognisable at a glance even when the
+    // official catchment/river layers can't be loaded: the towns the app's
+    // own "go to a town" picker already knows about. A few towns sit close
+    // together (the Riebeeks, Hermon, Gouda, Saron), so their labels only
+    // appear once zoomed in enough to read; the valley's main towns always show.
+    const ALWAYS: ReadonlySet<string> = new Set([
+      'Franschhoek',
+      'Paarl',
+      'Wellington',
+      'Moorreesburg',
+      'Piketberg',
+      'Velddrif',
+    ])
+    const CLOSE_ZOOM = 11
+    const townLayer = L.layerGroup().addTo(m)
+    const townMarkers: L.CircleMarker[] = []
+    for (const town of TOWNS) {
+      const marker = L.circleMarker([town.lat, town.lon], {
+        radius: 3,
+        color: '#fff',
+        weight: 1,
+        fillColor: '#f6d36b',
+        fillOpacity: 1,
+        interactive: false,
+      })
+        .bindTooltip(town.name, {
+          permanent: true,
+          direction: 'right',
+          className: 'town-label',
+          offset: [4, 0],
+        })
+        .addTo(townLayer)
+      if (!ALWAYS.has(town.name)) townMarkers.push(marker)
+    }
+    const updateTownDensity = () => {
+      const show = m.getZoom() >= CLOSE_ZOOM
+      for (const marker of townMarkers)
+        show ? marker.openTooltip() : marker.closeTooltip()
+    }
+    updateTownDensity()
+    m.on('zoomend', updateTownDensity)
     waterLayer.current = L.layerGroup().addTo(m)
     farmLayer.current = L.layerGroup().addTo(m)
     map.current = m
