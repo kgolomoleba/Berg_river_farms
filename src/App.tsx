@@ -36,7 +36,8 @@ import {
 } from './periods'
 import type { Period } from './stats'
 import * as store from './store'
-import { useFarmData } from './useFarmData'
+import { ndviArea, useFarmData } from './useFarmData'
+import { fetchCoverHistory, seasonPattern } from './history'
 import { store as dataCache } from './net'
 import OfflineBanner from './OfflineBanner'
 import { useFarms, type Notice } from './useFarms'
@@ -155,7 +156,25 @@ function Main({ onLang }: { onLang: (l: Lang) => void }) {
     return () => clearTimeout(timer)
   }, [notice])
 
-  /** Add farms, pick their season from the crop census in the background. */
+  /**
+   * A new farm's main season: from the crop census when it can be reached
+   * and has fields there, otherwise from the farm's own satellite pattern
+   * (winter crops green up in winter, vines and orchards in summer).
+   */
+  const autoSeason = useCallback(
+    async (f: Farm) => {
+      const census = await cropCensus(f).catch(() => null)
+      if (census?.some((c) => !c.error && c.rows.length))
+        return setSeason(f, guessSeason(census))
+      const p = seasonPattern(
+        await fetchCoverHistory(f.lat, f.lon, ndviArea(f, size))
+      )
+      if (p) setSeason(f, p.season)
+    },
+    [setSeason, size]
+  )
+
+  /** Add farms, pick their season in the background. */
   const add = useCallback(
     async (list: Farm[]) => {
       // Warn about farms outside the Berg River area (when the area is known).
@@ -174,13 +193,10 @@ function Main({ onLang }: { onLang: (l: Lang) => void }) {
       if (!kept.length) return false
       addFarms(kept)
       setSelectedId(kept[0].id)
-      for (const f of kept)
-        cropCensus(f)
-          .then((c) => setSeason(f, guessSeason(c)))
-          .catch(() => {})
+      for (const f of kept) autoSeason(f).catch(() => {})
       return true
     },
-    [addFarms, area, dialog, setSeason, t]
+    [addFarms, area, autoSeason, dialog, t]
   )
 
   const onMapClick = useCallback(

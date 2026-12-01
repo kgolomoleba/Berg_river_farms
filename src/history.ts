@@ -51,6 +51,77 @@ export function monthlyWeather(
     }))
 }
 
+export type SeasonPattern = {
+  season: 'winter' | 'summer' | 'year'
+  /** Mean NDVI per calendar month, Jan..Dec (NaN where no readings). */
+  byMonth: number[]
+  /** 1..12 */
+  peakMonth: number
+  /** Greenest month minus brownest month (NDVI). */
+  swing: number
+}
+
+const WINTER = [6, 7, 8, 9] // Jun–Sep: wheat, canola, oats at their greenest
+const SUMMER = [12, 1, 2] // Dec–Feb: harvested grain land is bare by now
+/** Below this yearly swing in NDVI, the land stays about as green all year. */
+const FLAT = 0.08
+/**
+ * Still this green in mid-summer means a perennial crop in leaf (vines,
+ * orchards), not harvested grain land. Checked against real readings:
+ * Swartland wheat near Moorreesburg drops to ~0.22 in summer; a Paarl
+ * vineyard stays ~0.50.
+ */
+const GREEN_IN_SUMMER = 0.4
+
+/**
+ * Which season a farm grows in, read from its satellite greenness over the
+ * years instead of from the crop census. In the Cape's winter-rainfall
+ * climate almost everything is greenest in winter -- vineyards too, from
+ * cover crops and weeds between the rows -- so the tell is summer: grain
+ * land is bare after the harvest, vines and orchards are still in leaf.
+ * Pasture and evergreen crops barely change. An estimate, not a crop name.
+ */
+export function seasonPattern(cover: NdviPoint[]): SeasonPattern | null {
+  const sum = Array(12).fill(0)
+  const n = Array(12).fill(0)
+  for (const p of cover) {
+    const m = Number(p.date.slice(5, 7)) - 1
+    if (m < 0 || m > 11 || !Number.isFinite(p.ndvi)) continue
+    sum[m] += p.ndvi
+    n[m]++
+  }
+  const byMonth = sum.map((s, i) => (n[i] ? s / n[i] : NaN))
+  const known = byMonth.filter(Number.isFinite)
+  if (known.length < 8) return null
+  const mean = (months: number[]) => {
+    const v = months.map((m) => byMonth[m - 1]).filter(Number.isFinite)
+    return v.length ? v.reduce((a, b) => a + b, 0) / v.length : NaN
+  }
+  let peakMonth = 1
+  byMonth.forEach((v, i) => {
+    if (v > (byMonth[peakMonth - 1] || -Infinity)) peakMonth = i + 1
+  })
+  const swing = Math.max(...known) - Math.min(...known)
+  const summer = mean(SUMMER)
+  const season =
+    swing < FLAT
+      ? 'year'
+      : summer >= GREEN_IN_SUMMER || summer > mean(WINTER)
+        ? 'summer'
+        : 'winter'
+  return { season, byMonth, peakMonth, swing }
+}
+
+/** Just the satellite part of the history (no weather): for the growing pattern. */
+export function fetchCoverHistory(
+  lat: number,
+  lon: number,
+  area: NdviArea
+): Promise<NdviPoint[]> {
+  const { start, end } = historyRange()
+  return fetchNdvi(lat, lon, start, end, area)
+}
+
 export async function fetchFarmHistory(
   lat: number,
   lon: number,
@@ -58,7 +129,7 @@ export async function fetchFarmHistory(
 ): Promise<FarmHistory> {
   const { start, end } = historyRange()
   const [cover, weather] = await Promise.all([
-    fetchNdvi(lat, lon, start, end, area),
+    fetchCoverHistory(lat, lon, area),
     fetchWeather(lat, lon, start, end),
   ])
   return {

@@ -190,7 +190,9 @@ export default function FarmView(p: Props) {
       {show('history') && (
         <History farm={p.farm} size={p.size} diary={p.diary} />
       )}
-      {show('crops') && <CropsPanel farm={p.farm} />}
+      {show('crops') && (
+        <CropsPanel farm={p.farm} size={p.size} onSeason={p.onSeason} />
+      )}
       {show('diary') && (
         <DiaryPanel
           diary={p.diary}

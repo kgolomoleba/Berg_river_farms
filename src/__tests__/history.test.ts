@@ -1,5 +1,59 @@
 import { describe, expect, it } from 'vitest'
-import { historyRange, monthlyWeather, HISTORY_YEARS } from '../history'
+import {
+  historyRange,
+  monthlyWeather,
+  seasonPattern,
+  HISTORY_YEARS,
+} from '../history'
+
+// Two years of readings on the 1st and 17th of each month.
+const series = (ndviForMonth: (m: number) => number) =>
+  [2024, 2025].flatMap((y) =>
+    Array.from({ length: 12 }, (_, i) => i + 1).flatMap((m) =>
+      ['01', '17'].map((d) => ({
+        date: `${y}-${String(m).padStart(2, '0')}-${d}`,
+        ndvi: ndviForMonth(m),
+      }))
+    )
+  )
+
+describe('seasonPattern', () => {
+  it('reads a winter crop (green Jun–Sep, bare in summer)', () => {
+    const p = seasonPattern(series((m) => (m >= 6 && m <= 9 ? 0.7 : 0.2)))
+    expect(p?.season).toBe('winter')
+    expect([6, 7, 8, 9]).toContain(p?.peakMonth)
+  })
+  it('reads a summer crop (vines in leaf Nov–Feb)', () => {
+    const p = seasonPattern(
+      series((m) => (m >= 11 || m <= 2 ? 0.6 : 0.25))
+    )
+    expect(p?.season).toBe('summer')
+  })
+  it('reads a Cape vineyard as summer even though it peaks in winter', () => {
+    // Real Paarl readings: cover crops green up with the winter rain, but
+    // the vines keep it green through summer, unlike harvested wheat.
+    const real = [0.5, 0.48, 0.47, 0.5, 0.57, 0.64, 0.66, 0.64, 0.61, 0.57, 0.56, 0.52]
+    const p = seasonPattern(series((m) => real[m - 1]))
+    expect(p?.peakMonth).toBe(7)
+    expect(p?.season).toBe('summer')
+  })
+  it('reads Swartland wheat as winter (real Moorreesburg readings)', () => {
+    const real = [0.22, 0.22, 0.22, 0.24, 0.36, 0.72, 0.86, 0.84, 0.57, 0.34, 0.23, 0.21]
+    expect(seasonPattern(series((m) => real[m - 1]))?.season).toBe('winter')
+  })
+  it('reads land that stays about as green all year', () => {
+    const p = seasonPattern(series((m) => 0.5 + (m % 2) * 0.02))
+    expect(p?.season).toBe('year')
+  })
+  it('gives no answer from too few months', () => {
+    expect(
+      seasonPattern([
+        { date: '2025-01-01', ndvi: 0.5 },
+        { date: '2025-02-01', ndvi: 0.6 },
+      ])
+    ).toBeNull()
+  })
+})
 
 describe('historyRange', () => {
   it('spans HISTORY_YEARS ending on the given date', () => {

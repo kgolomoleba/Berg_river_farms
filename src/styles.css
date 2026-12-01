@@ -1675,3 +1675,49 @@ button.primary, .actions button:first-child { box-shadow: 0 6px 16px color-mix(i
 .welcome ol li::before { content: counter(s); width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; background: var(--brand); color: var(--on-brand); font-weight: 800; font-family: var(--font-head); }
 
 @media (max-width: 600px) { .controls { top: 4px; padding: 10px; } .verdict { padding: 14px 16px; border-radius: 16px; } }
+
+/* growing pattern (Crops tab): 12 monthly bars from satellite greenness */
+.pattern-verdict {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 4px 0 12px;
+  font-size: 0.95rem;
+}
+.pattern-verdict .icon {
+  color: var(--brand);
+  margin-top: 3px;
+}
+.pattern-bars {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 6px;
+  align-items: end;
+  height: 120px;
+  margin-bottom: 12px;
+}
+.pattern-bar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: 100%;
+  gap: 4px;
+}
+.pattern-bar span {
+  display: block;
+  width: 100%;
+  min-height: 2px;
+  border-radius: 4px 4px 0 0;
+  background: color-mix(in srgb, var(--brand) 35%, transparent);
+}
+.pattern-bar.peak span {
+  background: var(--brand);
+}
+.pattern-bar small {
+  font-size: 0.7rem;
+  color: var(--text-3);
+}
+.pattern-note {
+  margin: 10px 0 0;
+}
