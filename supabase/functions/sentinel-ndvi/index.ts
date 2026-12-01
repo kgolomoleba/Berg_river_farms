@@ -121,12 +121,16 @@ Deno.serve(async (req) => {
     type Stat = { sampleCount: number; noDataCount: number; mean: number }
     type Out = { data: { interval: { from: string }; outputs?: { ndvi?: { bands?: { B0?: { stats?: Stat } } } } }[] }
     const out = (await res.json()) as Out
-    const points = out.data
-      .map((d) => {
-        const s = d.outputs?.ndvi?.bands?.B0?.stats
-        const clear = s && s.sampleCount ? (s.sampleCount - s.noDataCount) / s.sampleCount : 0
-        return { date: d.interval.from.slice(0, 10), ndvi: s?.mean ?? NaN, clear }
-      })
+    const raw = out.data.map((d) => {
+      const s = d.outputs?.ndvi?.bands?.B0?.stats
+      return { date: d.interval.from.slice(0, 10), ndvi: s?.mean ?? NaN, valid: s ? s.sampleCount - s.noDataCount : 0 }
+    })
+    // "Clear" relative to the farm itself (its clearest reading), not its
+    // bounding rectangle: pixels outside a thin or diagonal outline count as
+    // no-data and used to make every reading look cloudy. See api/sentinel-ndvi.ts.
+    const full = Math.max(0, ...raw.map((r) => r.valid))
+    const points = raw
+      .map((r) => ({ date: r.date, ndvi: r.ndvi, clear: full ? r.valid / full : 0 }))
       // Keep readings where at least half the farm was clear of cloud.
       .filter((p) => p.clear >= 0.5 && Number.isFinite(p.ndvi))
       .map((p) => ({ date: p.date, ndvi: Math.round(p.ndvi * 10000) / 10000, clear: Math.round(p.clear * 100) / 100 }))

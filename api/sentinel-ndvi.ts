@@ -116,6 +116,32 @@ export function validate(b: Body): string | null {
   return null
 }
 
+/**
+ * Keep readings where at least half of the farm was clear of cloud.
+ *
+ * "Half of the farm", not half of the request: Copernicus counts every pixel
+ * in the farm's bounding rectangle, and pixels outside the outline are
+ * no-data. For a 1 km square that's nothing, but a long diagonal strip (like
+ * Farm RE/750, Paarl) can be mostly outside its rectangle -- comparing with
+ * the whole rectangle threw away every reading, even on cloudless days. So
+ * compare with the clearest reading of the same farm instead, which is the
+ * farm's own size.
+ */
+export function clearReadings(
+  raw: { date: string; ndvi: number; valid: number }[]
+): { date: string; ndvi: number; clear: number }[] {
+  const full = Math.max(0, ...raw.map((r) => r.valid))
+  if (!full) return []
+  return raw
+    .map((r) => ({ ...r, clear: r.valid / full }))
+    .filter((r) => r.clear >= 0.5 && Number.isFinite(r.ndvi))
+    .map((r) => ({
+      date: r.date,
+      ndvi: Math.round(r.ndvi * 10000) / 10000,
+      clear: Math.round(r.clear * 100) / 100,
+    }))
+}
+
 /** How far a reading may fall below BOTH neighbours before it's treated as cloud. */
 const DIP = 0.15
 
@@ -190,19 +216,16 @@ export async function POST(request: Request): Promise<Response> {
       }[]
     }
     const out = (await res.json()) as Out
-    const points = out.data
-      .map((d) => {
+    const points = clearReadings(
+      out.data.map((d) => {
         const s = d.outputs?.ndvi?.bands?.B0?.stats
-        const clear = s && s.sampleCount ? (s.sampleCount - s.noDataCount) / s.sampleCount : 0
-        return { date: d.interval.from.slice(0, 10), ndvi: s?.mean ?? NaN, clear }
+        return {
+          date: d.interval.from.slice(0, 10),
+          ndvi: s?.mean ?? NaN,
+          valid: s ? s.sampleCount - s.noDataCount : 0,
+        }
       })
-      // Keep readings where at least half the farm was clear of cloud.
-      .filter((p) => p.clear >= 0.5 && Number.isFinite(p.ndvi))
-      .map((p) => ({
-        date: p.date,
-        ndvi: Math.round(p.ndvi * 10000) / 10000,
-        clear: Math.round(p.clear * 100) / 100,
-      }))
+    )
     const kept = dropCloudDips(points)
 
     const recent = Date.parse(body.end!) > Date.now() - 10 * 86_400_000

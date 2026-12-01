@@ -1,5 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { POST, dropCloudDips, validate } from '../../api/sentinel-ndvi'
+import {
+  POST,
+  clearReadings,
+  dropCloudDips,
+  validate,
+} from '../../api/sentinel-ndvi'
 
 // A ~1 km square near Paarl, as the app sends it.
 const farm = {
@@ -57,7 +62,7 @@ describe('Sentinel-2 Vercel function', () => {
     expect(res.status).toBe(200)
     expect(await res.json()).toEqual({
       source: 'sentinel-2',
-      points: [{ date: '2025-06-01', ndvi: 0.6123, clear: 0.95 }],
+      points: [{ date: '2025-06-01', ndvi: 0.6123, clear: 1 }],
     })
     const stats = JSON.parse(calls.find((c) => c.url.includes('statistics'))!.body)
     expect(stats.input.data[0].type).toBe('sentinel-2-l2a')
@@ -89,5 +94,24 @@ describe('dropCloudDips', () => {
     const decline = [0.7, 0.6, 0.45, 0.3, 0.2].map((ndvi) => ({ ndvi }))
     expect(dropCloudDips(decline)).toHaveLength(5)
     expect(dropCloudDips([{ ndvi: 0.1 }, { ndvi: 0.6 }])).toHaveLength(2)
+  })
+})
+
+describe('clearReadings', () => {
+  it('judges cloud against the farm, not its bounding rectangle', () => {
+    // A thin diagonal farm: only ~20% of its rectangle is inside the outline,
+    // so even a cloudless day has 80% "no data". These must all be kept.
+    const raw = [
+      { date: '2026-06-05', ndvi: 0.62, valid: 2000 }, // cloudless
+      { date: '2026-06-10', ndvi: 0.64, valid: 1950 }, // cloudless
+      { date: '2026-06-15', ndvi: 0.3, valid: 600 }, // mostly cloud: drop
+    ]
+    expect(clearReadings(raw).map((r) => r.date)).toEqual([
+      '2026-06-05',
+      '2026-06-10',
+    ])
+  })
+  it('gives nothing when there were no clear pixels at all', () => {
+    expect(clearReadings([{ date: '2026-06-05', ndvi: NaN, valid: 0 }])).toEqual([])
   })
 })
