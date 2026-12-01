@@ -75,19 +75,25 @@ export function inBergArea(
   return area ? contains(area, lon, lat) : null
 }
 
-/** Towns in and next to the Berg River valley, for "find my farm". */
-export const TOWNS: { name: string; lat: number; lon: number }[] = [
-  { name: 'Franschhoek', lat: -33.913, lon: 19.121 },
-  { name: 'Paarl', lat: -33.734, lon: 18.962 },
-  { name: 'Wellington', lat: -33.64, lon: 19.011 },
-  { name: 'Hermon', lat: -33.437, lon: 18.958 },
-  { name: 'Gouda', lat: -33.296, lon: 19.04 },
-  { name: 'Riebeek Kasteel', lat: -33.383, lon: 18.896 },
-  { name: 'Riebeek West', lat: -33.348, lon: 18.871 },
-  { name: 'Saron', lat: -33.18, lon: 19.01 },
-  { name: 'Porterville', lat: -33.013, lon: 18.993 },
-  { name: 'Moorreesburg', lat: -33.152, lon: 18.66 },
-  { name: 'Piketberg', lat: -32.904, lon: 18.757 },
-  { name: 'Hopefield', lat: -33.064, lon: 18.351 },
-  { name: 'Velddrif', lat: -32.777, lon: 18.163 },
-]
+/**
+ * Towns in and next to the Berg River valley, for "find my farm". `major`
+ * marks the valley's main towns, shown on the map at any zoom; the rest
+ * (several sit close together, e.g. the two Riebeeks) only label once
+ * zoomed in, to avoid clutter at the overview zoom.
+ */
+export const TOWNS: { name: string; lat: number; lon: number; major?: true }[] =
+  [
+    { name: 'Franschhoek', lat: -33.913, lon: 19.121, major: true },
+    { name: 'Paarl', lat: -33.734, lon: 18.962, major: true },
+    { name: 'Wellington', lat: -33.64, lon: 19.011, major: true },
+    { name: 'Hermon', lat: -33.437, lon: 18.958 },
+    { name: 'Gouda', lat: -33.296, lon: 19.04 },
+    { name: 'Riebeek Kasteel', lat: -33.383, lon: 18.896 },
+    { name: 'Riebeek West', lat: -33.348, lon: 18.871 },
+    { name: 'Saron', lat: -33.18, lon: 19.01 },
+    { name: 'Porterville', lat: -33.013, lon: 18.993 },
+    { name: 'Moorreesburg', lat: -33.152, lon: 18.66, major: true },
+    { name: 'Piketberg', lat: -32.904, lon: 18.757, major: true },
+    { name: 'Hopefield', lat: -33.064, lon: 18.351 },
+    { name: 'Velddrif', lat: -32.777, lon: 18.163, major: true },
+  ]

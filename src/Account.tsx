@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
+import { Modal } from './Dialog'
 import { useI18n } from './i18n'
 import * as store from './store'
 
@@ -53,67 +54,58 @@ function SignInDialog({ onClose }: { onClose: () => void }) {
   }
 
   return (
-    <div
-      className="dialog-backdrop"
-      onClick={() => state.kind !== 'sending' && onClose()}
+    <Modal
+      onClose={onClose}
+      closable={state.kind !== 'sending'}
+      onSubmit={send}
+      className="signin-dialog"
+      label={t('account.signIn')}
     >
-      <form
-        className="dialog signin-dialog"
-        role="dialog"
-        aria-modal="true"
-        aria-label={t('account.signIn')}
-        onClick={(e) => e.stopPropagation()}
-        onSubmit={send}
-        onKeyDown={(e) => e.key === 'Escape' && onClose()}
-      >
-        {state.kind === 'sent' ? (
-          <>
-            <p className="signin-sent">{t('account.sent', { email })}</p>
-            <p className="muted signin-hint">{t('account.sentHint')}</p>
-            <div className="dialog-actions">
-              <button type="button" className="primary" onClick={onClose}>
-                {t('dialog.ok')}
-              </button>
-            </div>
-          </>
-        ) : (
-          <>
-            <h3>{t('account.why')}</h3>
-            <ul className="signin-benefits">
-              <li>{t('account.benefit1')}</li>
-              <li>{t('account.benefit2')}</li>
-              <li>{t('account.benefit3')}</li>
-            </ul>
-            <input
-              type="email"
-              required
-              placeholder={t('account.email')}
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              aria-label={t('account.email')}
-              autoFocus
-            />
-            {state.kind === 'error' && (
-              <p className="error-text">{state.msg}</p>
-            )}
-            <p className="muted signin-hint">{t('account.optional')}</p>
-            <div className="dialog-actions">
-              <button type="button" onClick={onClose}>
-                {t('account.cancel')}
-              </button>
-              <button
-                type="submit"
-                className="primary"
-                disabled={state.kind === 'sending'}
-              >
-                {state.kind === 'sending'
-                  ? t('account.sending')
-                  : t('account.send')}
-              </button>
-            </div>
-          </>
-        )}
-      </form>
-    </div>
+      {state.kind === 'sent' ? (
+        <>
+          <p className="signin-sent">{t('account.sent', { email })}</p>
+          <p className="muted signin-hint">{t('account.sentHint')}</p>
+          <div className="dialog-actions">
+            <button type="button" className="primary" onClick={onClose}>
+              {t('dialog.ok')}
+            </button>
+          </div>
+        </>
+      ) : (
+        <>
+          <h3>{t('account.why')}</h3>
+          <ul className="signin-benefits">
+            <li>{t('account.benefit1')}</li>
+            <li>{t('account.benefit2')}</li>
+            <li>{t('account.benefit3')}</li>
+          </ul>
+          <input
+            type="email"
+            required
+            placeholder={t('account.email')}
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            aria-label={t('account.email')}
+            autoFocus
+          />
+          {state.kind === 'error' && <p className="error-text">{state.msg}</p>}
+          <p className="muted signin-hint">{t('account.optional')}</p>
+          <div className="dialog-actions">
+            <button type="button" onClick={onClose}>
+              {t('account.cancel')}
+            </button>
+            <button
+              type="submit"
+              className="primary"
+              disabled={state.kind === 'sending'}
+            >
+              {state.kind === 'sending'
+                ? t('account.sending')
+                : t('account.send')}
+            </button>
+          </div>
+        </>
+      )}
+    </Modal>
   )
 }

@@ -77,17 +77,8 @@ export default function FarmMap({
     )
     // So the Berg River valley is recognisable at a glance even when the
     // official catchment/river layers can't be loaded: the towns the app's
-    // own "go to a town" picker already knows about. A few towns sit close
-    // together (the Riebeeks, Hermon, Gouda, Saron), so their labels only
-    // appear once zoomed in enough to read; the valley's main towns always show.
-    const ALWAYS: ReadonlySet<string> = new Set([
-      'Franschhoek',
-      'Paarl',
-      'Wellington',
-      'Moorreesburg',
-      'Piketberg',
-      'Velddrif',
-    ])
+    // own "go to a town" picker already knows about (TOWNS' `major` flag
+    // decides which always show; the rest only once zoomed in).
     const CLOSE_ZOOM = 11
     const townLayer = L.layerGroup().addTo(m)
     const townMarkers: L.CircleMarker[] = []
@@ -107,7 +98,7 @@ export default function FarmMap({
           offset: [4, 0],
         })
         .addTo(townLayer)
-      if (!ALWAYS.has(town.name)) townMarkers.push(marker)
+      if (!town.major) townMarkers.push(marker)
     }
     const updateTownDensity = () => {
       const show = m.getZoom() >= CLOSE_ZOOM

@@ -481,12 +481,6 @@ th {
 tr:last-child td {
   border-bottom: 0;
 }
-tr.clickable {
-  cursor: pointer;
-}
-tr.clickable:hover td {
-  background: var(--bg);
-}
 .row-link {
   background: none;
   border: none;
