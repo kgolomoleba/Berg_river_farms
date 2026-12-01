@@ -11,15 +11,19 @@ Berg River with the **weather**, between two time periods.
 - **One clear answer first**: 🟢 greener / 🟡 about the same / 🔴 less green
   than last year, with the reason in one line.
 - **Four figures** (green cover, rain, longest dry spell, hot days) with ↑/↓,
-  colour and words ("7 less than 2024–25"); everything else under "More details".
+  colour and a small change pill ("↓ 10 pts"); everything else under "More
+  details".
 - **Find your farm** with "Use my location" or a list of Berg River towns, then
   tap inside the farm. In-app dialogs instead of browser pop-ups; big buttons
   on phones.
-- **Each farm's season** (summer for vineyards and orchards, winter for wheat
-  and canola, the whole year for grazing) would normally be guessed
-  automatically from the crop census; until that service is available (see
-  "Crops" below), tap a season yourself and the app remembers it for that
-  farm.
+- **Each farm gets its season automatically** (summer for vineyards and
+  orchards, winter for wheat and canola, the whole year for grazing): from
+  the crop census when it can be reached, otherwise from the farm's own
+  3-year satellite pattern (see "Crops" below). Tapping a season remembers it
+  for that farm.
+- **Real farm names**: tapping a farm names it by its Surveyor-General number,
+  e.g. "Farm RE/750, Paarl". A spot that isn't a registered farm (a town plot,
+  road or river) can be added as a point named after the nearest town.
 - **Berg River area**: the official G10 catchment and DWS river line are drawn
   on the map, and adding a farm outside the catchment asks first.
 
@@ -34,11 +38,15 @@ Berg River with the **weather**, between two time periods.
     minus evaporation).
   - **Charts**: green cover and rainfall through each period, with diary
     notes marked on them.
-  - **Crops**: crops recorded on the farm in the Western Cape crop census.
+  - **History**: the last 3 years of green cover and monthly rainfall, the
+    longer trend behind the two compared periods.
+  - **Crops**: the farm's growing pattern from satellite (and the crop census
+    when it can be reached).
   - **Diary**: dated notes (planting, spraying, hail, fire...). Notes inside
     the compared periods appear as ◆ on the charts.
 - **Download** a farm's data as a spreadsheet (one row per day), **print** a
-  report, or **share a link** that opens the same farm and periods.
+  report (every tab, History included, on one page), or **share a link** that
+  opens the same farm and periods.
 - **All farms**: the same comparison for every farm, biggest drop in green
   cover first, downloadable as a spreadsheet.
 - **Satellite map** (with a street map option) for finding farms.
@@ -79,9 +87,18 @@ inside the farm boundary.
 
 **Currently unavailable**: the crop census service needs a token that only
 Cape Farm Mapper's own site can fetch for itself (unlike the farm-boundary
-and catchment/river data below, no open equivalent was found after checking).
-The app falls back to asking the user for the farm's season instead; the
-Crops tab shows nothing until this is resolved.
+and catchment/river data, no open equivalent was found: the national DALRRD
+server resets connections, and George Municipality's only covers the Garden
+Route).
+
+**Growing pattern (always available)**: the Crops tab shows each farm's
+average green cover for each month over 3 years of NASA satellite readings,
+and what that pattern points to. In the Cape's winter-rainfall climate
+almost everything is greenest in July (vineyards too, from cover crops
+between the rows), so the tell is summer: harvested grain land goes bare
+(Swartland wheat: NDVI ~0.22 in Dec–Feb), vines and orchards stay in leaf
+(Paarl vineyards: ~0.50). It's an estimate, not a recorded crop, and says
+so.
 
 ## Data sources (free, no API key)
 

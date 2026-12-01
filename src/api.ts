@@ -289,6 +289,9 @@ async function fetchSentinel(
       ttlMs: ttlFor(end),
       timeoutMs: 90_000,
       retries: 1,
+      // Not deployed / not set up: NASA takes over, so don't keep asking
+      // (a retry left running here used to fire after the fallback).
+      noRetry: [404, 503],
       label: 'the Sentinel-2 service',
     }
   )

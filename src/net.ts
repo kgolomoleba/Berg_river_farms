@@ -24,6 +24,12 @@ type Options = {
   ttlMs?: number
   timeoutMs?: number
   retries?: number
+  /**
+   * HTTP statuses that mean "not available here" rather than "busy": fail
+   * straight away instead of retrying (e.g. an optional service that isn't
+   * set up, when there's a fallback).
+   */
+  noRetry?: number[]
   /** Readable name of the service, for error messages. */
   label?: string
 }
@@ -149,7 +155,12 @@ async function fetchWithRetry<T>(url: string, opts: Options): Promise<T> {
       return await fetchOnce<T>(url, opts, label)
     } catch (e) {
       const err = e as FetchError
-      if (attempt >= retries || !retryable(err, attempt)) throw err
+      if (
+        attempt >= retries ||
+        !retryable(err, attempt) ||
+        (err.kind === 'http' && opts.noRetry?.includes(err.status ?? 0))
+      )
+        throw err
       await sleep(800 * 2 ** attempt + Math.random() * 300)
     }
   }
