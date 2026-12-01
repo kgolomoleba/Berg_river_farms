@@ -24,7 +24,16 @@ const en = {
   'account.send': 'Email me a link',
   'account.sending': 'Sending…',
   'account.sent': 'Check {email} for a sign-in link.',
+  'account.sentHint':
+    "No password to remember — just tap the link in that email on this device, any time in the next hour. Didn't get it? Check spam, or try again.",
   'account.cancel': 'Cancel',
+  'account.why': 'Why sign in?',
+  'account.benefit1': 'Keep your farms if you lose or change your phone',
+  'account.benefit2':
+    'Share a season’s numbers with your bank, insurer or co-op',
+  'account.benefit3': 'Add notes to a farm’s diary, and get an AI summary',
+  'account.optional':
+    "It's optional — the app works fully without it, saved only on this device.",
   // comparing
   'cmp.title': 'Compare',
   'cmp.winter': 'Winter season',
@@ -260,7 +269,16 @@ const af: Record<Key, string> = {
   'account.send': 'E-pos my ’n skakel',
   'account.sending': 'Stuur…',
   'account.sent': 'Kyk in {email} vir ’n aanmeldskakel.',
+  'account.sentHint':
+    'Geen wagwoord om te onthou nie — tik net op die skakel in daardie e-pos op hierdie toestel, enige tyd in die volgende uur. Nie ontvang nie? Kyk by gemors-pos, of probeer weer.',
   'account.cancel': 'Kanselleer',
+  'account.why': 'Hoekom teken in?',
+  'account.benefit1': 'Behou jou plase as jy jou foon verloor of verander',
+  'account.benefit2':
+    'Deel ’n seisoen se syfers met jou bank, versekeraar of ko-operasie',
+  'account.benefit3': 'Voeg notas by ’n plaas se dagboek, en kry ’n KI-opsomming',
+  'account.optional':
+    'Dit is opsioneel — die app werk ten volle sonder dit, net op hierdie toestel gestoor.',
   'cmp.title': 'Vergelyk',
   'cmp.winter': 'Winterseisoen',
   'cmp.winterHint': 'Mei tot Oktober (koring, canola)',

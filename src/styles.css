@@ -1404,6 +1404,46 @@ select.big {
   padding: 8px 18px;
   font-size: 1rem;
 }
+.signin-dialog h3 {
+  margin: 0 0 10px;
+  font-family: var(--font-head);
+}
+.signin-benefits {
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.95rem;
+}
+.signin-benefits li {
+  padding-left: 26px;
+  position: relative;
+}
+.signin-benefits li::before {
+  content: '✓';
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: var(--brand);
+  font-weight: 800;
+}
+.signin-sent {
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+.signin-hint {
+  font-size: 0.85rem;
+  line-height: 1.5;
+  margin: 0 0 12px;
+}
+.account-email {
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 
 /* welcome */
 .welcome ol {
