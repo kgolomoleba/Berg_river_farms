@@ -11,7 +11,7 @@ export type Suggestion =
 
 export const divisionName = (d: Division) => d[0] + d.slice(1).toLowerCase()
 
-const fold = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+const fold = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
 
 export function suggest(query: string): Suggestion[] {
   const words = fold(query)
