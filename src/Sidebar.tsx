@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import FarmMap, { type MapFocus } from './FarmMap'
+import Icon from './Icon'
 import { TOWNS } from './area'
 import { SG_SERVICE } from './boundaries'
 import { useDialog } from './Dialog'
@@ -79,6 +80,7 @@ export default function Sidebar(p: Props) {
             onClick={myLocation}
             disabled={locating}
           >
+            <Icon name="pin" />{' '}
             {locating ? t('find.locating') : t('find.myLocation')}
           </button>
           <select

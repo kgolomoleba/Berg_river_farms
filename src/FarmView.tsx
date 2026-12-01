@@ -3,6 +3,7 @@ import { flushSync } from 'react-dom'
 import { timeAgo } from './time'
 import CropsPanel from './CropsPanel'
 import History from './History'
+import Icon from './Icon'
 import LineChart, { type ChartEvent, type ChartSeries } from './LineChart'
 import { LATEST, periodName } from './periods'
 import { download, farmCsv, fileSafe } from './exports'
@@ -205,13 +206,13 @@ export default function FarmView(p: Props) {
           onClick={exportCsv}
           disabled={!p.data.weather.data && !p.data.ndvi.data}
         >
-          ⬇ {t('farm.download')}
+          <Icon name="download" /> {t('farm.download')}
         </button>
         <button type="button" onClick={() => setPrinting(true)}>
-          🖨 {t('farm.print')}
+          <Icon name="print" /> {t('farm.print')}
         </button>
         <button type="button" onClick={share}>
-          ↗ {copied ? t('farm.copied') : t('farm.share')}
+          <Icon name="share" /> {copied ? t('farm.copied') : t('farm.share')}
         </button>
       </div>
       <FreshnessLine updatedAt={p.data.updatedAt} onRefresh={p.onRefresh} />
@@ -288,40 +289,56 @@ function FarmHeader({
           </button>
         </h2>
       )}
-      <p className="meta">
-        {farm.boundary
-          ? t('farm.meta.boundary', {
-              ha: fmtHa(farm.areaHa),
-              source: t(
+      <div className="chips">
+        {farm.boundary ? (
+          <>
+            <span className="chip">
+              <Icon name="ruler" />
+              {fmtHa(farm.areaHa)}
+            </span>
+            <span className="chip">
+              <Icon name="layers" />
+              {t(
                 farm.source === 'file' ? 'farm.meta.file' : 'farm.meta.cfm'
-              ),
-            })
-          : t('farm.meta.point', { area: '' })}
-        {!farm.boundary && (
-          <select
-            value={size}
-            onChange={(e) => onSize(Number(e.target.value) as 0 | 1)}
-            aria-label={t('farm.meta.point', { area: '' })}
-          >
-            <option value={1}>{t('farm.area.square')}</option>
-            <option value={0}>{t('farm.area.pixel')}</option>
-          </select>
+              )}
+            </span>
+          </>
+        ) : (
+          <>
+            <span className="chip">
+              <Icon name="target" />
+              {t('farm.chip.point')}
+            </span>
+            <label className="chip chip-select">
+              <Icon name="ruler" />
+              <select
+                value={size}
+                onChange={(e) => onSize(Number(e.target.value) as 0 | 1)}
+                aria-label={t('farm.chip.readingsFrom')}
+              >
+                <option value={1}>{t('farm.area.square')}</option>
+                <option value={0}>{t('farm.area.pixel')}</option>
+              </select>
+            </label>
+          </>
         )}
-        <span className="no-print">
-          {' · '}
-          <label>
-            {t('farm.season')}{' '}
-            <select
-              value={farm.season ?? 'winter'}
-              onChange={(e) => onSeason(e.target.value as Season)}
-            >
-              <option value="winter">{t('season.winter')}</option>
-              <option value="summer">{t('season.summer')}</option>
-              <option value="year">{t('season.year')}</option>
-            </select>
-          </label>
+        <label className="chip chip-select no-print">
+          <Icon name="leaf" />
+          <select
+            value={farm.season ?? 'winter'}
+            onChange={(e) => onSeason(e.target.value as Season)}
+            aria-label={t('farm.season')}
+          >
+            <option value="winter">{t('season.winter')}</option>
+            <option value="summer">{t('season.summer')}</option>
+            <option value="year">{t('season.year')}</option>
+          </select>
+        </label>
+        <span className="chip print-only">
+          <Icon name="leaf" />
+          {t(`season.${farm.season ?? 'winter'}`)}
         </span>
-      </p>
+      </div>
     </header>
   )
 }
@@ -384,11 +401,16 @@ function Verdict({
     ) : null
   const v = verdict(stats[0], stats[1], names[0], t)
   if (v.tone === 'unknown') return null
-  const icon = v.tone === 'good' ? '🟢' : v.tone === 'bad' ? '🔴' : '🟡'
+  const icon =
+    v.tone === 'good'
+      ? 'checkCircle'
+      : v.tone === 'bad'
+        ? 'alertCircle'
+        : 'minusCircle'
   return (
     <section className={`verdict ${v.tone}`} aria-live="polite">
       <div className="verdict-title">
-        <span aria-hidden="true">{icon}</span> {names[1]}: {v.title}
+        <Icon name={icon} className="verdict-icon" /> {names[1]}: {v.title}
       </div>
       {v.reasons.length > 0 && (
         <div className="verdict-why">{v.reasons.join(' ')}</div>
@@ -505,7 +527,8 @@ function Figures({
         aria-expanded={more}
         onClick={() => setMore((m) => !m)}
       >
-        {more ? `▲ ${t('fig.less')}` : `▼ ${t('fig.more')}`}
+        <Icon name={more ? 'chevronUp' : 'chevronDown'} />{' '}
+        {more ? t('fig.less') : t('fig.more')}
       </button>
       {more && (
         <>
@@ -601,6 +624,7 @@ function Explain({ run, t }: { run: () => Promise<string>; t: T }) {
           onClick={go}
           disabled={state.kind === 'busy'}
         >
+          <Icon name="sparkles" />{' '}
           {state.kind === 'busy' ? t('explain.busy') : t('explain.button')}
         </button>
       )}
@@ -848,7 +872,8 @@ function FreshnessLine({
           }
         }}
       >
-        ↻ {busy ? t('farm.refreshing') : t('farm.refresh')}
+        <Icon name="refresh" className={busy ? 'spin' : ''} />{' '}
+        {busy ? t('farm.refreshing') : t('farm.refresh')}
       </button>
     </p>
   )
