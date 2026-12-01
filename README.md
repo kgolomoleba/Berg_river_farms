@@ -91,7 +91,7 @@ To turn on sign-in (email link) and online saving:
    (e.g. `http://localhost:5173`) to the redirect URLs.
 3. Deploy the satellite fallback function (used only if a browser can't reach
    NASA's service directly): `supabase functions deploy modis-ndvi`.
-4. Create `berg-river/.env.local`:
+4. Create `.env.local` in the project root:
    ```
    VITE_SUPABASE_URL=https://<project>.supabase.co
    VITE_SUPABASE_ANON_KEY=<anon public key>
@@ -103,7 +103,6 @@ It's a rough, generic estimate: read it as a trend, not an exact percentage.
 ## Run it
 
 ```bash
-cd berg-river
 npm install
 npm run dev
 ```
@@ -111,8 +110,8 @@ npm run dev
 ## Put it online (phone app)
 
 The app is a static site: `npm run build` produces `dist/`. `vercel.json` and
-`netlify.toml` are included, so importing the repository in Vercel or Netlify
-with **root directory `berg-river`** is enough. Add the two `VITE_SUPABASE_*`
+`netlify.toml` are included, so importing this repository in Vercel or Netlify
+is enough, no extra configuration needed. Add the two `VITE_SUPABASE_*`
 settings there too. On a phone, open the site and choose **Add to Home
 Screen**; it then opens like an app and works offline for farms already viewed.
 
