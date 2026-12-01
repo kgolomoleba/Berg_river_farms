@@ -1,8 +1,7 @@
 import { useState } from 'react'
 import FarmMap, { type MapFocus } from './FarmMap'
-import Icon from './Icon'
-import { TOWNS } from './area'
-import { DIVISIONS, SG_SERVICE, type Division } from './boundaries'
+import Search from './Search'
+import { SG_SERVICE, type Division } from './boundaries'
 import { useDialog } from './Dialog'
 import type { Farm } from './farms'
 import type { MultiPolygon } from './geo'
@@ -36,8 +35,6 @@ export default function Sidebar(p: Props) {
   const [filter, setFilter] = useState('')
   const [focus, setFocus] = useState<MapFocus | null>(null)
   const [locating, setLocating] = useState(false)
-  const [farmNo, setFarmNo] = useState('')
-  const [division, setDivision] = useState<Division>('PAARL')
   const [findMsg, setFindMsg] = useState<{
     text: string
     error?: boolean
@@ -74,72 +71,13 @@ export default function Sidebar(p: Props) {
 
   return (
     <aside className="side" id="farms">
-      <div className="find">
-        <h2>{t('find.title')}</h2>
-        <div className="find-row">
-          <button
-            type="button"
-            className="primary big"
-            onClick={myLocation}
-            disabled={locating}
-          >
-            <Icon name="pin" />{' '}
-            {locating ? t('find.locating') : t('find.myLocation')}
-          </button>
-          <select
-            className="big"
-            aria-label={t('find.town')}
-            value=""
-            onChange={(e) => {
-              const town = TOWNS.find((x) => x.name === e.target.value)
-              if (town) goTo(town.lat, town.lon, 13)
-            }}
-          >
-            <option value="">{t('find.townPick')}</option>
-            {TOWNS.map((x) => (
-              <option key={x.name} value={x.name}>
-                {x.name}
-              </option>
-            ))}
-          </select>
-        </div>
-        <form
-          className="find-number"
-          onSubmit={(e) => {
-            e.preventDefault()
-            if (farmNo.trim()) p.onFindNumber(division, farmNo)
-          }}
-        >
-          <label className="find-number-label" htmlFor="farm-no">
-            {t('find.numberLabel')}
-          </label>
-          <div className="find-number-row">
-            <input
-              id="farm-no"
-              value={farmNo}
-              onChange={(e) => setFarmNo(e.target.value)}
-              placeholder={t('find.numberPlaceholder')}
-              inputMode="text"
-              autoComplete="off"
-              maxLength={12}
-            />
-            <select
-              value={division}
-              onChange={(e) => setDivision(e.target.value as Division)}
-              aria-label={t('find.division')}
-            >
-              {DIVISIONS.map((d) => (
-                <option key={d} value={d}>
-                  {d[0] + d.slice(1).toLowerCase()}
-                </option>
-              ))}
-            </select>
-            <button type="submit" disabled={p.picking || !farmNo.trim()}>
-              {t('find.numberGo')}
-            </button>
-          </div>
-        </form>
-      </div>
+      <Search
+        onTown={(lat, lon) => goTo(lat, lon, 13)}
+        onFarm={p.onFindNumber}
+        onLocate={myLocation}
+        locating={locating}
+        busy={p.picking}
+      />
 
       <FarmMap
         farms={p.farms}

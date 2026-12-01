@@ -84,6 +84,7 @@ export default function FarmMap({
   useEffect(() => {
     if (!el.current || map.current) return
     const m = L.map(el.current, { scrollWheelZoom: false, tapTolerance: 20 })
+    m.attributionControl.setPrefix(false)
     m.fitBounds(L.latLngBounds(RIVER_LINE).pad(0.05))
     // Esri's own street map, not OpenStreetMap's raw tile server: that one
     // is for light testing only and explicitly disallows production/app use
@@ -94,14 +95,15 @@ export default function FarmMap({
       'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
       {
         maxZoom: 19,
-        attribution: '&copy; Esri &mdash; Source: Esri, HERE, Garmin, OpenStreetMap contributors',
+        attribution:
+          '&copy; Esri &mdash; Source: Esri, HERE, Garmin, OpenStreetMap contributors',
       }
     )
     const satellite = L.tileLayer(
       'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
       {
         maxZoom: 19,
-        attribution: 'Imagery &copy; Esri, Maxar, Earthstar Geographics',
+        attribution: '&copy; Esri, Maxar, Earthstar Geographics',
       }
     )
     const places = L.tileLayer(
@@ -116,7 +118,7 @@ export default function FarmMap({
       maxZoom: 19,
       zIndex: 5,
       className: 'parcels',
-      attribution: 'Farm boundaries: Surveyor-General',
+      attribution: 'Boundaries: Surveyor-General',
     }).addTo(m)
     const updateZoomHint = () => setZoomedOut(m.getZoom() < PARCELS_MIN_ZOOM)
     updateZoomHint()
@@ -267,7 +269,12 @@ export default function FarmMap({
 
   return (
     <div className="map-wrap">
-      <div className="map" ref={el} role="application" aria-label={labels.map} />
+      <div
+        className="map"
+        ref={el}
+        role="application"
+        aria-label={labels.map}
+      />
       {zoomedOut && (
         <div className="map-hint" aria-live="polite">
           {labels.zoomHint}

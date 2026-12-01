@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 import { timeAgo } from './time'
+import { nearestTown } from './area'
 import CropsPanel from './CropsPanel'
 import History from './History'
 import Icon from './Icon'
@@ -33,6 +34,8 @@ const TABS: { id: Tab; key: Key }[] = [
 
 type Props = {
   farm: Farm
+  /** The season / period picker, shown under the farm's name. */
+  controls: ReactNode
   periods: [Period, Period]
   size: 0 | 1
   onSize: (s: 0 | 1) => void
@@ -125,8 +128,35 @@ export default function FarmView(p: Props) {
         size={p.size}
         onSize={p.onSize}
         onRename={p.onRename}
-        onSeason={p.onSeason}
+        actions={
+          <div className="head-actions no-print">
+            <button
+              type="button"
+              onClick={exportCsv}
+              disabled={!p.data.weather.data && !p.data.ndvi.data}
+              title={t('farm.downloadHint')}
+              aria-label={t('farm.downloadHint')}
+            >
+              <Icon name="download" />
+              <span>{t('farm.download')}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setPrinting(true)}
+              aria-label={t('farm.print')}
+            >
+              <Icon name="print" />
+              <span>{t('farm.print')}</span>
+            </button>
+            <button type="button" onClick={share} aria-label={t('farm.share')}>
+              <Icon name="share" />
+              <span>{copied ? t('farm.copied') : t('farm.share')}</span>
+            </button>
+          </div>
+        }
       />
+
+      {p.controls}
 
       <Verdict stats={p.data.stats} names={names} loading={loading} t={t} />
 
@@ -202,22 +232,6 @@ export default function FarmView(p: Props) {
         />
       )}
 
-      <div className="actions no-print">
-        <button
-          type="button"
-          onClick={exportCsv}
-          disabled={!p.data.weather.data && !p.data.ndvi.data}
-          title={t('farm.downloadHint')}
-        >
-          <Icon name="download" /> {t('farm.download')}
-        </button>
-        <button type="button" onClick={() => setPrinting(true)}>
-          <Icon name="print" /> {t('farm.print')}
-        </button>
-        <button type="button" onClick={share}>
-          <Icon name="share" /> {copied ? t('farm.copied') : t('farm.share')}
-        </button>
-      </div>
       <FreshnessLine
         updatedAt={p.data.updatedAt}
         onRefresh={p.onRefresh}
@@ -235,13 +249,13 @@ function FarmHeader({
   size,
   onSize,
   onRename,
-  onSeason,
+  actions,
 }: {
   farm: Farm
   size: 0 | 1
   onSize: (s: 0 | 1) => void
   onRename: (n: string) => void
-  onSeason: (s: Season) => void
+  actions: ReactNode
 }) {
   const { t } = useI18n()
   const [editing, setEditing] = useState(false)
@@ -254,95 +268,86 @@ function FarmHeader({
 
   return (
     <header className="farm-head">
-      {editing ? (
-        <form
-          className="rename"
-          onSubmit={(e) => {
-            e.preventDefault()
-            onRename(name)
-            setEditing(false)
-          }}
-        >
-          <input
-            ref={input}
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            maxLength={200}
-            aria-label={t('farm.name')}
-            onKeyDown={(e) => e.key === 'Escape' && setEditing(false)}
-          />
-          <button type="submit" className="primary">
-            {t('farm.save')}
-          </button>
-          <button
-            type="button"
-            className="link"
-            onClick={() => setEditing(false)}
+      <div className="farm-head-main">
+        {editing ? (
+          <form
+            className="rename"
+            onSubmit={(e) => {
+              e.preventDefault()
+              onRename(name)
+              setEditing(false)
+            }}
           >
-            {t('farm.cancel')}
-          </button>
-        </form>
-      ) : (
-        <h2>
-          {farm.name}
-          <button
-            type="button"
-            className="link rename-btn no-print"
-            onClick={() => setEditing(true)}
-          >
-            <Icon name="pencil" />
-            {t('farm.rename')}
-          </button>
-        </h2>
-      )}
-      <div className="facts">
-        {farm.boundary ? (
-          <>
-            <span className="fact">
-              <Icon name="ruler" />
-              {fmtHa(farm.areaHa)}
-            </span>
-            <span className="fact">
-              <Icon name="layers" />
-              {t(farm.source === 'file' ? 'farm.meta.file' : 'farm.meta.cfm')}
-            </span>
-          </>
+            <input
+              ref={input}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              maxLength={200}
+              aria-label={t('farm.name')}
+              onKeyDown={(e) => e.key === 'Escape' && setEditing(false)}
+            />
+            <button type="submit" className="primary">
+              {t('farm.save')}
+            </button>
+            <button
+              type="button"
+              className="link"
+              onClick={() => setEditing(false)}
+            >
+              {t('farm.cancel')}
+            </button>
+          </form>
         ) : (
-          <>
-            <span className="fact">
-              <Icon name="target" />
-              {t('farm.chip.point')}
-            </span>
-            <label className="fact fact-select">
-              <Icon name="ruler" />
-              <select
-                value={size}
-                onChange={(e) => onSize(Number(e.target.value) as 0 | 1)}
-                aria-label={t('farm.chip.readingsFrom')}
-              >
-                <option value={1}>{t('farm.area.square')}</option>
-                <option value={0}>{t('farm.area.pixel')}</option>
-              </select>
-            </label>
-          </>
+          <h2>
+            {farm.name}
+            <button
+              type="button"
+              className="link rename-btn no-print"
+              onClick={() => setEditing(true)}
+            >
+              <Icon name="pencil" />
+              {t('farm.rename')}
+            </button>
+          </h2>
         )}
-        <label className="fact fact-select no-print">
-          <Icon name="leaf" />
-          <select
-            value={farm.season ?? 'winter'}
-            onChange={(e) => onSeason(e.target.value as Season)}
-            aria-label={t('farm.season')}
-          >
-            <option value="winter">{t('season.winter')}</option>
-            <option value="summer">{t('season.summer')}</option>
-            <option value="year">{t('season.year')}</option>
-          </select>
-        </label>
-        <span className="fact print-only">
-          <Icon name="leaf" />
-          {t(`season.${farm.season ?? 'winter'}`)}
-        </span>
+        <div className="facts">
+          {farm.boundary ? (
+            <>
+              <span className="fact">
+                <Icon name="ruler" />
+                {fmtHa(farm.areaHa)}
+              </span>
+              <span className="fact">
+                <Icon name="pin" />
+                {t('farm.near', { town: nearestTown(farm.lat, farm.lon) })}
+              </span>
+            </>
+          ) : (
+            <>
+              <span className="fact">
+                <Icon name="target" />
+                {t('farm.chip.point')}
+              </span>
+              <label className="fact fact-select">
+                <Icon name="ruler" />
+                <select
+                  value={size}
+                  onChange={(e) => onSize(Number(e.target.value) as 0 | 1)}
+                  aria-label={t('farm.chip.readingsFrom')}
+                >
+                  <option value={1}>{t('farm.area.square')}</option>
+                  <option value={0}>{t('farm.area.pixel')}</option>
+                </select>
+              </label>
+            </>
+          )}
+          <span className="fact print-only">
+            <Icon name="leaf" />
+            {t(`season.${farm.season ?? 'winter'}`)}
+          </span>
+        </div>
       </div>
+      {actions}
     </header>
   )
 }
@@ -373,7 +378,13 @@ function Problems({
         {items.map((x) => (
           <div key={x.text}>{x.text}</div>
         ))}
-        <small>{t('problem.hint')}</small>
+        <small>
+          {t(
+            items.some((x) => /\b(429|50[234])\b/.test(x.detail))
+              ? 'problem.busy'
+              : 'problem.hint'
+          )}
+        </small>
         <details>
           <summary>{t('problem.details')}</summary>
           {items.map((x) => (
