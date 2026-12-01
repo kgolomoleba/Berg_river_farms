@@ -1,15 +1,21 @@
 /**
  * The Berg River area: the official G10 tertiary catchment and the DWS river
- * line, from the Western Cape Department of Agriculture's server (the layers
- * Cape Farm Mapper shows under Water Resources). Loaded in the browser and
- * kept on the device for months; if they can't be loaded the app carries on
- * without the area check.
+ * line, from the Western Cape Government's public Hydrology service (the
+ * Department of Agriculture's own water-resources service needs a token it
+ * fetches for itself; this open one carries the same DWS data). Loaded in
+ * the browser and kept on the device for months; if they can't be loaded the
+ * app carries on without the area check.
+ *
+ * Its web application firewall blocks SQL function calls in `where` (UPPER(),
+ * LIKE), even over HTTPS with no injection involved, with a bare 403 and no
+ * JSON body -- so query with a plain equality against the field's real
+ * stored casing instead (confirmed: "Berg", title case).
  */
 import { contains, fromEsriRings, type MultiPolygon, type Ring } from './geo'
 import { fetchJson } from './net'
 
 const WATER =
-  'https://gis.westerncape.gov.za/server3/rest/services/DOA-Natural_Resources/Water/MapServer'
+  'https://gis.westerncape.gov.za/server2/rest/services/SpatialDataWarehouse/Hydrology/MapServer'
 const KEEP = 90 * 86_400_000 // boundaries hardly ever change
 
 type EsriResp = {
@@ -17,7 +23,7 @@ type EsriResp = {
   features?: { geometry?: { rings?: Ring[]; paths?: [number, number][][] } }[]
 }
 
-function query(layer: number, params: Record<string, string>) {
+function query(layer: number, params: Record<string, string>, label: string) {
   const q = new URLSearchParams({
     outSR: '4326',
     returnGeometry: 'true',
@@ -28,17 +34,21 @@ function query(layer: number, params: Record<string, string>) {
   return fetchJson<EsriResp>(`${WATER}/${layer}/query?${q}`, {
     ttlMs: KEEP,
     retries: 1,
-    label: 'the catchment map',
+    label,
   })
 }
 
 /** The Berg River catchment (G10) as one simplified outline. */
 export async function fetchBergCatchment(): Promise<MultiPolygon> {
-  const r = await query(4, {
-    where: "Tertiary = 'G10'",
-    outFields: 'Tertiary',
-    maxAllowableOffset: '0.002',
-  })
+  const r = await query(
+    21,
+    {
+      where: "Tertiary = 'G10'",
+      outFields: 'Tertiary',
+      maxAllowableOffset: '0.002',
+    },
+    'the catchment map'
+  )
   if (r.error) throw new Error(r.error.message)
   const rings = (r.features ?? []).flatMap((f) => f.geometry?.rings ?? [])
   if (!rings.length) throw new Error('catchment not found')
@@ -47,21 +57,25 @@ export async function fetchBergCatchment(): Promise<MultiPolygon> {
 
 /** The Berg River itself (main stem), as lines, within the catchment's extent. */
 export async function fetchBergRiver(): Promise<[number, number][][]> {
-  const r = await query(7, {
-    where: "UPPER(NAME) IN ('BERG', 'BERG RIVER', 'BERGRIVIER')",
-    geometry: JSON.stringify({
-      xmin: 17.9,
-      ymin: -34.1,
-      xmax: 19.3,
-      ymax: -32.6,
-      spatialReference: { wkid: 4326 },
-    }),
-    geometryType: 'esriGeometryEnvelope',
-    inSR: '4326',
-    spatialRel: 'esriSpatialRelIntersects',
-    outFields: 'NAME',
-    maxAllowableOffset: '0.0005',
-  })
+  const r = await query(
+    2,
+    {
+      where: "Riv_Name='Berg'",
+      geometry: JSON.stringify({
+        xmin: 17.9,
+        ymin: -34.1,
+        xmax: 19.3,
+        ymax: -32.6,
+        spatialReference: { wkid: 4326 },
+      }),
+      geometryType: 'esriGeometryEnvelope',
+      inSR: '4326',
+      spatialRel: 'esriSpatialRelIntersects',
+      outFields: 'Riv_Name',
+      maxAllowableOffset: '0.0005',
+    },
+    'the river map'
+  )
   if (r.error) throw new Error(r.error.message)
   return (r.features ?? []).flatMap((f) => f.geometry?.paths ?? [])
 }

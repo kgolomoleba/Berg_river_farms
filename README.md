@@ -15,9 +15,11 @@ Berg River with the **weather**, between two time periods.
 - **Find your farm** with "Use my location" or a list of Berg River towns, then
   tap inside the farm. In-app dialogs instead of browser pop-ups; big buttons
   on phones.
-- **Each farm gets the right season automatically** from the crop census:
-  summer for vineyards and orchards, winter for wheat and canola, the whole
-  year for grazing. Tapping a season remembers it for that farm.
+- **Each farm's season** (summer for vineyards and orchards, winter for wheat
+  and canola, the whole year for grazing) would normally be guessed
+  automatically from the crop census; until that service is available (see
+  "Crops" below), tap a season yourself and the app remembers it for that
+  farm.
 - **Berg River area**: the official G10 catchment and DWS river line are drawn
   on the map, and adding a farm outside the catchment asks first.
 
@@ -70,10 +72,16 @@ Two ways to add boundaries, both under **Farm boundaries** in the sidebar:
 
 ## Crops
 
-Each farm shows its crops from the Western Cape Department of Agriculture crop
-census (2013, 2017, 2023; winter and summer), the same layers Cape Farm Mapper
-uses: crop, dry land / irrigated, and hectares. A census field counts when a
-point inside it falls inside the farm boundary.
+Each farm can show its crops from the Western Cape Department of Agriculture
+crop census (2013, 2017, 2023; winter and summer): crop, dry land /
+irrigated, and hectares. A census field counts when a point inside it falls
+inside the farm boundary.
+
+**Currently unavailable**: the crop census service needs a token that only
+Cape Farm Mapper's own site can fetch for itself (unlike the farm-boundary
+and catchment/river data below, no open equivalent was found after checking).
+The app falls back to asking the user for the farm's season instead; the
+Crops tab shows nothing until this is resolved.
 
 ## Data sources (free, no API key)
 

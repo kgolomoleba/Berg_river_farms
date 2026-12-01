@@ -32,9 +32,18 @@ weather effects across different time periods.
   service on the same host, the government's own public Spatial Data
   Warehouse (`server2/.../SG_PlanningCadastre`), has the same Surveyor-General
   farm data with no token and correct CORS headers. The app now uses that one
-  by default. The **crop census and catchment/river services are still
-  unresolved** (separate ArcGIS services, not yet checked for an equivalent
-  open alternative); KML/GeoJSON import and map-point farms work regardless.
+  by default.
+- ~~Catchment/river services~~ — resolved 2026-12-01 the same way: found
+  `server2/.../SpatialDataWarehouse/Hydrology/MapServer` (layer 21 "Tertiary
+  Drainage Region (DWS)" for G10, layer 2 "DWS Rivers" for the river line),
+  open, no token, real geometry confirmed. The app now uses it by default.
+- **Crop census: no open equivalent found.** Searched every open folder on
+  `server2` and `server4` (the same host's other ArcGIS instances) for an
+  agriculture/crop dataset the way the boundary and water data had open
+  twins — found none. The crop census (`server3/.../DOA-Agric-Census`)
+  still needs a token; `CropsPanel` and `guessSeason()` fail quietly and the
+  app falls back to asking the user for the farm's season, same as before.
+  Not pursued further without contacting the department directly.
 - **Cape Farm Mapper** (https://gis.elsenburg.com/apps/cfm/, Western Cape Dept. of
   Agriculture): candidate source for real farm portions (Surveyor-General layer)
   and crop types (Agriculture Census 2013 / 2017 / 2023 layers). Still to confirm:
@@ -132,10 +141,23 @@ weather effects across different time periods.
 - **gis.westerncape.gov.za/server2/.../SG_PlanningCadastre** (farm
   boundaries): reachable, no token, real farm-portion polygons confirmed
   (e.g. near Paarl and Tulbagh), correct CORS. This is what the app uses now.
-- **gis.westerncape.gov.za/server3/.../DOA-SG** (the service Cape Farm Mapper
-  itself uses): every endpoint returns either an HTTP 200 "Token Required"
-  JSON error or an HTTP 403 — needs a token CFM's own site fetches for
-  itself. No longer used by this app.
-- **gis.westerncape.gov.za** crop census and catchment/river services: still
-  unresolved (not yet checked for an open equivalent the way the boundary
-  service had one).
+- **gis.westerncape.gov.za/server2/.../Hydrology** (catchment, river line):
+  reachable, no token, correct CORS. Layer 21 "Tertiary Drainage Region
+  (DWS)" returns the real G10 catchment (13,533-point ring, `where=Tertiary
+  = 'G10'` works). Layer 2 "DWS Rivers" returns the real Berg River course
+  (408 segments, `where=Riv_Name='Berg'`, exact title-case match). Its web
+  application firewall (Microsoft-Azure-Application-Gateway) returns a bare
+  403 with no JSON body for `where` clauses using `UPPER()` or `LIKE` —
+  confirmed a plain `=` against the field's real stored casing avoids it.
+  This is what the app uses now.
+- **gis.westerncape.gov.za/server3/.../DOA-SG** and **DOA-Natural_Resources**
+  (the services Cape Farm Mapper itself uses for boundaries and water):
+  every endpoint returns either an HTTP 200 "Token Required" JSON error or
+  an HTTP 403 — needs a token CFM's own site fetches for itself. No longer
+  used by this app.
+- **gis.westerncape.gov.za/server3/.../DOA-Agric-Census** (crop census):
+  same "Token Required" problem. Checked every open folder on `server2` and
+  `server4` (the same host's other public ArcGIS instances) for an
+  agriculture dataset the way the boundary and water data had open twins —
+  found none. Unresolved; the app's crop-based season guess fails quietly
+  and falls back to asking the user.
