@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { timeAgo } from './time'
 import CropsPanel from './CropsPanel'
+import History from './History'
 import LineChart, { type ChartEvent, type ChartSeries } from './LineChart'
 import { LATEST, periodName } from './periods'
 import { download, farmCsv, fileSafe } from './exports'
@@ -20,10 +21,11 @@ import {
 import type { DiaryEntry } from './store'
 import type { FarmData } from './useFarmData'
 
-type Tab = 'overview' | 'charts' | 'crops' | 'diary'
+type Tab = 'overview' | 'charts' | 'history' | 'crops' | 'diary'
 const TABS: { id: Tab; key: Key }[] = [
   { id: 'overview', key: 'tab.overview' },
   { id: 'charts', key: 'tab.charts' },
+  { id: 'history', key: 'tab.history' },
   { id: 'crops', key: 'tab.crops' },
   { id: 'diary', key: 'tab.diary' },
 ]
@@ -183,6 +185,9 @@ export default function FarmView(p: Props) {
           data={p.data}
           diary={p.diary}
         />
+      )}
+      {show('history') && (
+        <History farm={p.farm} size={p.size} diary={p.diary} />
       )}
       {show('crops') && <CropsPanel farm={p.farm} />}
       {show('diary') && (

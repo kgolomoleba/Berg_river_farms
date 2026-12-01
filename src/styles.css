@@ -624,14 +624,16 @@ tr:last-child td {
   margin: 0 0 10px;
 }
 
-.crops {
+.crops,
+.history {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 10px;
   padding: 12px 14px;
   margin-bottom: 16px;
 }
-.crops-head {
+.crops-head,
+.panel-head {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -639,11 +641,13 @@ tr:last-child td {
   gap: 4px 12px;
   margin-bottom: 6px;
 }
-.crops-head h3 {
+.crops-head h3,
+.panel-head h3 {
   margin: 0;
   font-size: 1rem;
 }
-.crops-head .muted {
+.crops-head .muted,
+.panel-head .muted {
   font-size: 0.8rem;
 }
 .crops-grid {
