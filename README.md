@@ -148,7 +148,7 @@ Screen**; it then opens like an app and works offline for farms already viewed.
 
 | Extra | What users get | Set up |
 |---|---|---|
-| Sharper satellite | Sentinel-2: 10 m detail, a reading every ~5 days instead of NASA's 250 m / 16 days | Free account at dataspace.copernicus.eu → OAuth client; Supabase secrets `CDSE_CLIENT_ID`, `CDSE_CLIENT_SECRET`; `supabase functions deploy sentinel-ndvi` |
+| Sharper satellite | Sentinel-2: 10 m detail, a reading every ~5 days instead of NASA's 250 m / 16 days | Free account at dataspace.copernicus.eu → OAuth client; in Vercel → Settings → Environment Variables add `CDSE_CLIENT_ID` and `CDSE_CLIENT_SECRET`, then redeploy (served by `api/sentinel-ndvi.ts`). The Supabase function does the same if you prefer Supabase (`VITE_SENTINEL_URL`). |
 | Explain this season | A ✦ button (signed-in users) where Claude writes 3–5 plain sentences about the farm's figures | Supabase secret `ANTHROPIC_API_KEY`; `supabase functions deploy farm-explain` |
 | NASA backup | Satellite data still loads if a browser can't reach NASA directly | `supabase functions deploy modis-ndvi` |
 

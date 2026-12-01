@@ -57,9 +57,7 @@ describe('fetchGreenness', { timeout: 20_000 }, () => {
     expect(g.satellite).toBe('sentinel-2')
     expect(g.points[0]).toEqual([{ date: '2025-06-01', ndvi: 0.6 }])
     expect(calls).toHaveLength(2)
-    expect(calls[0].url).toBe(
-      'https://proj.supabase.co/functions/v1/sentinel-ndvi'
-    )
+    expect(calls[0].url).toBe('/api/sentinel-ndvi') // the app's own Vercel Function
     expect(JSON.parse(calls[0].body!)).toMatchObject({
       start: '2025-05-01',
       end: '2025-10-31',

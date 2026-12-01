@@ -254,7 +254,17 @@ export const SATELLITE_LABEL: Record<Satellite, string> = {
   modis: 'NASA MODIS (250 m, every 16 days)',
 }
 const SENTINEL_START = '2017-03-28'
-let sentinelOff = !SUPABASE_URL || !SUPABASE_KEY
+/**
+ * Where the Sentinel-2 service lives: the app's own Vercel Function by
+ * default (api/sentinel-ndvi.ts), or another address such as the Supabase
+ * function (supabase/functions/sentinel-ndvi) via VITE_SENTINEL_URL. If it
+ * isn't set up it answers 503 (or 404 where there's no function at all, e.g.
+ * the local dev server) and the app quietly uses NASA instead.
+ */
+const SENTINEL_URL =
+  (import.meta.env.VITE_SENTINEL_URL as string | undefined) ||
+  '/api/sentinel-ndvi'
+let sentinelOff = false
 
 function areaGeometry(lat: number, lon: number, area: NdviArea) {
   if (area.kind === 'boundary')
@@ -278,14 +288,15 @@ async function fetchSentinel(
   end: string,
   area: NdviArea
 ): Promise<NdviPoint[]> {
+  const viaSupabase =
+    !!SUPABASE_URL && !!SUPABASE_KEY && SENTINEL_URL.startsWith(SUPABASE_URL)
   const r = await fetchJson<{ points: { date: string; ndvi: number }[] }>(
-    `${SUPABASE_URL!.replace(/\/$/, '')}/functions/v1/sentinel-ndvi`,
+    SENTINEL_URL,
     {
       body: { geometry: areaGeometry(lat, lon, area), start, end },
-      headers: {
-        apikey: SUPABASE_KEY!,
-        Authorization: `Bearer ${SUPABASE_KEY}`,
-      },
+      headers: viaSupabase
+        ? { apikey: SUPABASE_KEY!, Authorization: `Bearer ${SUPABASE_KEY}` }
+        : undefined,
       ttlMs: ttlFor(end),
       timeoutMs: 90_000,
       retries: 1,
