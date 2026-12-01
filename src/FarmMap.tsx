@@ -43,11 +43,16 @@ export default function FarmMap({
     if (!el.current || map.current) return
     const m = L.map(el.current, { scrollWheelZoom: false, tapTolerance: 20 })
     m.fitBounds(L.latLngBounds(RIVER_LINE).pad(0.05))
+    // Esri's own street map, not OpenStreetMap's raw tile server: that one
+    // is for light testing only and explicitly disallows production/app use
+    // at any real volume (it rate-limited and blocked this app). Esri's
+    // tiles are the same policy-friendly, no-key provider the satellite
+    // layer below already uses.
     const streets = L.tileLayer(
-      'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+      'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
       {
         maxZoom: 19,
-        attribution: '&copy; OpenStreetMap contributors',
+        attribution: '&copy; Esri &mdash; Source: Esri, HERE, Garmin, OpenStreetMap contributors',
       }
     )
     const satellite = L.tileLayer(
