@@ -1772,3 +1772,13 @@ button.primary, .actions button:first-child { box-shadow: 0 6px 16px color-mix(i
   background: var(--surface) !important;
   color: var(--text);
 }
+
+/* the map is for picking farms: show a crosshair, not a grabbing hand */
+.map.leaflet-container,
+.map .leaflet-container {
+  cursor: crosshair;
+}
+.map .leaflet-dragging .leaflet-container,
+.map.leaflet-dragging {
+  cursor: grabbing;
+}

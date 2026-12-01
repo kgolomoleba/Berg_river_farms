@@ -36,6 +36,15 @@ describe('nameFrom', () => {
       nameFrom({ FARM_NAME: 'KLEINFONTEIN', FARM_NO: 123, PORTION: 0 }, 'x')
     ).toBe('KLEINFONTEIN 123')
   })
+  it('names Surveyor-General parcels by farm number and division', () => {
+    // Real attributes from the Western Cape service near Paarl.
+    expect(
+      nameFrom({ TAG_VALUE: 'RE/750', RD_name: 'PAARL', P_FARMNAME: 'x' }, 'x')
+    ).toBe('Farm RE/750, Paarl')
+    expect(nameFrom({ TAG_VALUE: '750', RD_name: 'MALMESBURY' }, 'x')).toBe(
+      'Farm 750, Malmesbury'
+    )
+  })
   it('falls back sensibly', () => {
     expect(nameFrom({ Name: 'Block A' }, 'x')).toBe('Block A')
     expect(nameFrom({}, 'Farm 1')).toBe('Farm 1')
@@ -122,5 +131,25 @@ describe('readBoundaryFile', () => {
     await expect(readBoundaryFile(file('farms.kmz', 'PK'))).rejects.toThrow(
       /unzip/
     )
+  })
+})
+
+describe('boundary service setting', () => {
+  it('moves a browser that saved the old, broken default onto the current one', async () => {
+    const { loadLayerUrl, saveLayerUrl } = await import('../farms')
+    localStorage.setItem(
+      'berg-river:cfm-layer',
+      'https://gis.westerncape.gov.za/server3/rest/services/DOA-SG/WC_All_Layers/MapServer'
+    )
+    expect(loadLayerUrl()).toBe(SG_SERVICE)
+    // The default isn't stored at all, so it can change again later.
+    saveLayerUrl(SG_SERVICE)
+    expect(localStorage.getItem('berg-river:cfm-layer')).toBeNull()
+    // A service the user pasted in is kept.
+    saveLayerUrl('https://example.org/arcgis/rest/services/X/MapServer/0')
+    expect(loadLayerUrl()).toBe(
+      'https://example.org/arcgis/rest/services/X/MapServer/0'
+    )
+    localStorage.clear()
   })
 })

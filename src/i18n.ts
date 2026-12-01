@@ -66,7 +66,8 @@ const en = {
   'find.townPick': 'Choose a town…',
   'find.tapFarm': 'Now tap inside your farm on the map.',
   'find.lookingUp': 'Looking up the farm…',
-  'find.noBoundary': 'No farm found there. Zoom in and tap inside a farm.',
+  'find.noBoundaryPrompt':
+    'No registered farm at this spot (it may be a town plot, road or river). Add it as a point instead, or cancel and tap inside a farm.',
   'find.boundaryError':
     "Couldn't look up farm boundaries right now. Try again, or add the farm as a point.",
   'find.boundaryErrorPrompt':
@@ -76,7 +77,7 @@ const en = {
     '{name} looks like it is outside the Berg River area. Add it anyway?',
   'find.addAnyway': 'Add anyway',
   'find.namePoint': 'Name this farm',
-  'find.pointDefault': 'My farm',
+  'find.pointNear': 'Farm near {town}',
   'find.add': 'Add farm',
   'map.label': 'Map of the Berg River area',
   'map.river': 'Berg River',
@@ -119,7 +120,7 @@ const en = {
   'farm.save': 'Save',
   'farm.cancel': 'Cancel',
   'farm.name': 'Farm name',
-  'farm.meta.cfm': 'Cape Farm Mapper',
+  'farm.meta.cfm': 'Surveyor-General',
   'farm.meta.file': 'your file',
   'farm.chip.point': 'Point on the map',
   'farm.chip.readingsFrom': 'Readings from',
@@ -339,8 +340,8 @@ const af: Record<Key, string> = {
   'find.townPick': 'Kies ’n dorp…',
   'find.tapFarm': 'Tik nou binne-in jou plaas op die kaart.',
   'find.lookingUp': 'Soek die plaas…',
-  'find.noBoundary':
-    'Geen plaas daar gevind nie. Zoem in en tik binne-in ’n plaas.',
+  'find.noBoundaryPrompt':
+    'Geen geregistreerde plaas op hierdie plek nie (dit kan ’n dorpserf, pad of rivier wees). Voeg dit eerder as ’n punt by, of kanselleer en tik binne-in ’n plaas.',
   'find.boundaryError':
     'Kon nie nou plaasgrense opsoek nie. Probeer weer, of voeg die plaas as ’n punt by.',
   'find.boundaryErrorPrompt':
@@ -350,7 +351,7 @@ const af: Record<Key, string> = {
     '{name} lyk of dit buite die Bergrivier-gebied is. Voeg dit tog by?',
   'find.addAnyway': 'Voeg tog by',
   'find.namePoint': 'Gee hierdie plaas ’n naam',
-  'find.pointDefault': 'My plaas',
+  'find.pointNear': 'Plaas naby {town}',
   'find.add': 'Voeg plaas by',
   'map.label': 'Kaart van die Bergrivier-gebied',
   'map.river': 'Bergrivier',
@@ -390,7 +391,7 @@ const af: Record<Key, string> = {
   'farm.save': 'Stoor',
   'farm.cancel': 'Kanselleer',
   'farm.name': 'Plaasnaam',
-  'farm.meta.cfm': 'Cape Farm Mapper',
+  'farm.meta.cfm': 'Landmeter-generaal',
   'farm.meta.file': 'jou lêer',
   'farm.chip.point': 'Punt op die kaart',
   'farm.chip.readingsFrom': 'Lesings van',

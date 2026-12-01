@@ -111,3 +111,18 @@ export const TOWNS: { name: string; lat: number; lon: number; major?: true }[] =
     { name: 'Hopefield', lat: -33.064, lon: 18.351 },
     { name: 'Velddrif', lat: -32.777, lon: 18.163, major: true },
   ]
+
+/** The nearest of TOWNS to a point (for naming a farm added as a point). */
+export function nearestTown(lat: number, lon: number): string {
+  const k = Math.cos((lat * Math.PI) / 180)
+  let best = TOWNS[0]
+  let bestD = Infinity
+  for (const town of TOWNS) {
+    const d = (town.lat - lat) ** 2 + ((town.lon - lon) * k) ** 2
+    if (d < bestD) {
+      bestD = d
+      best = town
+    }
+  }
+  return best.name
+}

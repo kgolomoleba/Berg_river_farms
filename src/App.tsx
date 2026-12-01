@@ -6,7 +6,12 @@ import { DialogProvider, useDialog } from './Dialog'
 import FarmView from './FarmView'
 import PeriodControls, { periodsError } from './PeriodControls'
 import Sidebar, { fmtHa } from './Sidebar'
-import { fetchBergCatchment, fetchBergRiver, inBergArea } from './area'
+import {
+  fetchBergCatchment,
+  fetchBergRiver,
+  inBergArea,
+  nearestTown,
+} from './area'
 import {
   boundariesAt,
   normaliseLayerUrl,
@@ -205,7 +210,7 @@ function Main({ onLang }: { onLang: (l: Lang) => void }) {
       if (!layerUrl) {
         const name = await dialog.prompt(
           t('find.namePoint'),
-          t('find.pointDefault'),
+          t('find.pointNear', { town: nearestTown(lat, lon) }),
           t('find.add')
         )
         if (name)
@@ -218,8 +223,21 @@ function Main({ onLang }: { onLang: (l: Lang) => void }) {
       setNotice(null)
       try {
         const found = await boundariesAt(layerUrl, lat, lon)
-        if (!found.length)
-          return setNotice({ text: t('find.noBoundary'), error: true })
+        if (!found.length) {
+          // Not on a registered farm (a town plot, road or river): offer
+          // the point instead of a dead end.
+          setPicking(false)
+          const name = await dialog.prompt(
+            t('find.noBoundaryPrompt'),
+            t('find.pointNear', { town: nearestTown(lat, lon) }),
+            t('find.add')
+          )
+          if (name)
+            await add([
+              { id: store.newId(), name, lat, lon, source: 'map point' },
+            ])
+          return
+        }
         const f = found
           .map((x) => farmFromFeature(x, 'Cape Farm Mapper'))
           .sort((a, b) => (a.areaHa ?? 0) - (b.areaHa ?? 0))[0]
@@ -233,7 +251,7 @@ function Main({ onLang }: { onLang: (l: Lang) => void }) {
         setPicking(false)
         const name = await dialog.prompt(
           t('find.boundaryErrorPrompt'),
-          t('find.pointDefault'),
+          t('find.pointNear', { town: nearestTown(lat, lon) }),
           t('find.add')
         )
         if (name) {

@@ -67,16 +67,27 @@ export function saveUserFarms(farms: Farm[]) {
 }
 
 const LAYER_KEY = 'berg-river:cfm-layer'
+/** Earlier default boundary services, now replaced (they need a token). */
+const OLD_DEFAULTS = [
+  'https://gis.westerncape.gov.za/server3/rest/services/DOA-SG/WC_All_Layers/MapServer',
+]
+/**
+ * The boundary service to use: one the user pasted in, else the default.
+ * Only a custom choice is stored, so a browser that saved an older default
+ * moves on to the current one instead of keeping the broken address.
+ */
 export function loadLayerUrl(): string {
   try {
-    return localStorage.getItem(LAYER_KEY) ?? SG_SERVICE
+    const saved = localStorage.getItem(LAYER_KEY)
+    return saved == null || OLD_DEFAULTS.includes(saved) ? SG_SERVICE : saved
   } catch {
     return SG_SERVICE
   }
 }
 export function saveLayerUrl(url: string) {
   try {
-    localStorage.setItem(LAYER_KEY, url)
+    if (url === SG_SERVICE) localStorage.removeItem(LAYER_KEY)
+    else localStorage.setItem(LAYER_KEY, url)
   } catch {
     /* ignore */
   }

@@ -23,11 +23,21 @@ const NAME_HINTS = [
   /^id$/i,
 ]
 
+const titleCase = (s: string) =>
+  s.toLowerCase().replace(/(^|[\s-])\p{L}/gu, (m) => m.toUpperCase())
+
 /** Pick a readable farm name from layer attributes (e.g. "STELLENBOSCH 123/4"). */
 export function nameFrom(
   attrs: Record<string, unknown>,
   fallback: string
 ): string {
+  // Surveyor-General parcels: farm number (or RE/number for the remainder of
+  // a farm) and registration division, e.g. "Farm RE/750, Paarl". RD_name on
+  // its own ("PAARL") names the whole division, not the farm.
+  const tag = String(attrs.TAG_VALUE ?? '').trim()
+  const division = String(attrs.RD_name ?? '').trim()
+  if (tag && division && !/^null$/i.test(tag))
+    return `Farm ${tag}, ${titleCase(division)}`
   const keys = Object.keys(attrs)
   const farmName = keys.find((k) => /farm.?name|^farm$/i.test(k))
   const farmNo = keys.find((k) => /farm.?(no|num)/i.test(k))
@@ -104,12 +114,19 @@ export async function identifyArcgisAt(
     returnGeometry: 'true',
     f: 'json',
   })
-  let res: Response
-  try {
-    res = await fetch(`${serviceUrl}/identify?${q}`)
-  } catch {
-    throw new Error(unreachable)
+  // The government server is sometimes slow or drops a request: give each
+  // try 20 s and retry once before giving up.
+  let res: Response | null = null
+  for (let attempt = 0; attempt < 2 && !res; attempt++) {
+    try {
+      res = await fetch(`${serviceUrl}/identify?${q}`, {
+        signal: AbortSignal.timeout(20_000),
+      })
+    } catch {
+      if (attempt === 1) throw new Error(unreachable)
+    }
   }
+  if (!res) throw new Error(unreachable)
   if (!res.ok) throw new Error(`the service answered ${res.status}`)
   type Resp = {
     error?: { message?: string }
