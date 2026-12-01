@@ -1,9 +1,49 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import { TOWNS } from './area'
+import { SG_SERVICE, SG_LAYERS } from './boundaries'
 import { RIVER_LINE, type Farm } from './farms'
 import type { MultiPolygon } from './geo'
+
+/**
+ * The Surveyor-General service only draws farm portions from about
+ * 1:24,000, i.e. map zoom 15 (checked: zoom 13-14 tiles come back empty).
+ */
+export const PARCELS_MIN_ZOOM = 15
+
+/**
+ * One 256 px map tile of registered farm outlines and farm numbers, drawn by
+ * the Surveyor-General service (transparent PNG), so people can see where a
+ * farm begins and ends before tapping it.
+ */
+export function parcelTileUrl(x: number, y: number, z: number): string {
+  const R = 6378137
+  const size = (2 * Math.PI * R) / 2 ** z
+  const xmin = -Math.PI * R + x * size
+  const ymax = Math.PI * R - y * size
+  const bbox = [xmin, ymax - size, xmin + size, ymax]
+    .map((v) => v.toFixed(2))
+    .join(',')
+  const q = new URLSearchParams({
+    bbox,
+    bboxSR: '3857',
+    imageSR: '3857',
+    size: '256,256',
+    layers: `show:${SG_LAYERS.join(',')}`,
+    format: 'png32',
+    transparent: 'true',
+    dpi: '96',
+    f: 'image',
+  })
+  return `${SG_SERVICE}/export?${q}`
+}
+
+class ParcelLayer extends L.TileLayer {
+  getTileUrl(coords: L.Coords): string {
+    return parcelTileUrl(coords.x, coords.y, coords.z)
+  }
+}
 
 export type MapFocus = { lat: number; lon: number; zoom: number; key: number }
 
@@ -16,7 +56,7 @@ type Props = {
   river: [number, number][][] | null
   area: MultiPolygon | null
   focus: MapFocus | null
-  labels: { map: string; river: string; area: string }
+  labels: { map: string; river: string; area: string; zoomHint: string }
 }
 
 const toLatLng = (ring: [number, number][]) =>
@@ -33,6 +73,8 @@ export default function FarmMap({
   labels,
 }: Props) {
   const el = useRef<HTMLDivElement>(null)
+  // Farm outlines only appear from PARCELS_MIN_ZOOM: say so while further out.
+  const [zoomedOut, setZoomedOut] = useState(true)
   const map = useRef<L.Map | null>(null)
   const farmLayer = useRef<L.LayerGroup | null>(null)
   const waterLayer = useRef<L.LayerGroup | null>(null)
@@ -68,6 +110,17 @@ export default function FarmMap({
     )
     satellite.addTo(m)
     places.addTo(m)
+    // Farm outlines once zoomed in far enough to pick one (both base maps).
+    new ParcelLayer('', {
+      minZoom: PARCELS_MIN_ZOOM,
+      maxZoom: 19,
+      zIndex: 5,
+      className: 'parcels',
+      attribution: 'Farm boundaries: Surveyor-General',
+    }).addTo(m)
+    const updateZoomHint = () => setZoomedOut(m.getZoom() < PARCELS_MIN_ZOOM)
+    updateZoomHint()
+    m.on('zoomend', updateZoomHint)
     L.control
       .layers({ Satellite: satellite, Map: streets }, undefined, {
         position: 'topright',
@@ -191,10 +244,19 @@ export default function FarmMap({
   useEffect(() => {
     const m = map.current
     if (!m || !selected) return
+    m.invalidateSize()
     if (selected.boundary) {
       const pts = selected.boundary.flatMap((poly) => toLatLng(poly[0]))
-      m.fitBounds(L.latLngBounds(pts).pad(0.4), { maxZoom: 15 })
-    } else m.setView([selected.lat, selected.lon], Math.max(m.getZoom(), 13))
+      const bounds = L.latLngBounds(pts).pad(0.3)
+      // The whole farm, and close enough to see the outlines around it when
+      // it fits (big farms zoom out instead, so they're never cut off).
+      const fit = m.getBoundsZoom(bounds)
+      m.setView(bounds.getCenter(), Math.min(17, fit))
+    } else
+      m.setView(
+        [selected.lat, selected.lon],
+        Math.max(m.getZoom(), PARCELS_MIN_ZOOM)
+      )
   }, [selected?.id, selected?.boundary, selected?.lat, selected?.lon])
 
   // "Use my location" / "Go to a town".
@@ -204,6 +266,13 @@ export default function FarmMap({
   }, [focus])
 
   return (
-    <div className="map" ref={el} role="application" aria-label={labels.map} />
+    <div className="map-wrap">
+      <div className="map" ref={el} role="application" aria-label={labels.map} />
+      {zoomedOut && (
+        <div className="map-hint" aria-live="polite">
+          {labels.zoomHint}
+        </div>
+      )}
+    </div>
   )
 }

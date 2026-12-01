@@ -114,6 +114,7 @@ export default function Sidebar(p: Props) {
           map: t('map.label'),
           river: t('map.river'),
           area: t('map.area'),
+          zoomHint: t('map.zoomHint'),
         }}
       />
       {message && (

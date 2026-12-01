@@ -1794,3 +1794,27 @@ button.primary, .actions button:first-child { box-shadow: 0 6px 16px color-mix(i
 .welcome-example .hint {
   margin: 0;
 }
+
+/* Surveyor-General farm outlines: thin pale lines, given a dark edge so
+   they stay readable over satellite photos */
+.parcels {
+  filter: drop-shadow(0 0 0.6px rgb(0 0 0 / 0.75));
+}
+.map-wrap {
+  position: relative;
+}
+.map-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 30px;
+  transform: translateX(-50%);
+  z-index: 500;
+  pointer-events: none;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgb(20 30 22 / 0.78);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+}

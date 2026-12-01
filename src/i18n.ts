@@ -82,6 +82,7 @@ const en = {
   'map.label': 'Map of the Berg River area',
   'map.river': 'Berg River',
   'map.area': 'Berg River area',
+  'map.zoomHint': 'Zoom in to see farm boundaries',
   // farm list
   'farms.title': 'Your farms',
   'farms.none': 'No farms yet.',
@@ -358,6 +359,7 @@ const af: Record<Key, string> = {
   'map.label': 'Kaart van die Bergrivier-gebied',
   'map.river': 'Bergrivier',
   'map.area': 'Bergrivier-gebied',
+  'map.zoomHint': 'Zoem in om plaasgrense te sien',
   'farms.title': 'Jou plase',
   'farms.none': 'Nog geen plase nie.',
   'farms.loading': 'Laai jou plase…',
