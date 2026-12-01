@@ -218,12 +218,14 @@ export default function FarmView(p: Props) {
           <Icon name="share" /> {copied ? t('farm.copied') : t('farm.share')}
         </button>
       </div>
-      <FreshnessLine updatedAt={p.data.updatedAt} onRefresh={p.onRefresh} />
-      {p.data.ndvi.satellite && (
-        <p className="satellite-note">
-          {t(`farm.satellite.${p.data.ndvi.satellite}` as Key)}
-        </p>
-      )}
+      <FreshnessLine
+        updatedAt={p.data.updatedAt}
+        onRefresh={p.onRefresh}
+        satellite={
+          p.data.ndvi.satellite &&
+          t(`farm.satellite.${p.data.ndvi.satellite}` as Key)
+        }
+      />
     </article>
   )
 }
@@ -302,9 +304,7 @@ function FarmHeader({
             </span>
             <span className="fact">
               <Icon name="layers" />
-              {t(
-                farm.source === 'file' ? 'farm.meta.file' : 'farm.meta.cfm'
-              )}
+              {t(farm.source === 'file' ? 'farm.meta.file' : 'farm.meta.cfm')}
             </span>
           </>
         ) : (
@@ -855,12 +855,15 @@ function DiaryPanel({
   )
 }
 
+/** One quiet line: how fresh the numbers are, which satellite, and Refresh. */
 function FreshnessLine({
   updatedAt,
   onRefresh,
+  satellite,
 }: {
   updatedAt: number | null
   onRefresh: () => Promise<void>
+  satellite?: string | false
 }) {
   const { t, lang } = useI18n()
   const [busy, setBusy] = useState(false)
@@ -870,26 +873,36 @@ function FreshnessLine({
     const id = setInterval(() => tick((n) => n + 1), 30_000)
     return () => clearInterval(id)
   }, [])
-  if (!updatedAt) return null
+  if (!updatedAt && !satellite) return null
   return (
-    <p className="freshness no-print">
-      {t('farm.updated', { when: timeAgo(updatedAt, lang) })} ·{' '}
-      <button
-        type="button"
-        className="link"
-        disabled={busy}
-        onClick={async () => {
-          setBusy(true)
-          try {
-            await onRefresh()
-          } finally {
-            setBusy(false)
-          }
-        }}
-      >
-        <Icon name="refresh" className={busy ? 'spin' : ''} />{' '}
-        {busy ? t('farm.refreshing') : t('farm.refresh')}
-      </button>
+    <p className="freshness">
+      {updatedAt && (
+        <span className="no-print">
+          {t('farm.updated', { when: timeAgo(updatedAt, lang) })} ·{' '}
+        </span>
+      )}
+      {satellite && <span>{satellite}</span>}
+      {updatedAt && (
+        <>
+          <span className="no-print"> · </span>
+          <button
+            type="button"
+            className="link no-print"
+            disabled={busy}
+            onClick={async () => {
+              setBusy(true)
+              try {
+                await onRefresh()
+              } finally {
+                setBusy(false)
+              }
+            }}
+          >
+            <Icon name="refresh" className={busy ? 'spin' : ''} />{' '}
+            {busy ? t('farm.refreshing') : t('farm.refresh')}
+          </button>
+        </>
+      )}
     </p>
   )
 }

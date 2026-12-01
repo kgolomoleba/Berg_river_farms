@@ -8,8 +8,9 @@ export default function Account({ session }: { session: Session | null }) {
   const { t } = useI18n()
   const [open, setOpen] = useState(false)
 
-  if (!store.supabase)
-    return <span className="account muted">{t('account.local')}</span>
+  // Without accounts set up there's nothing to sign in to: show nothing
+  // (a plain status note here looked like a button and did nothing).
+  if (!store.supabase) return null
 
   if (session)
     return (

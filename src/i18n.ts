@@ -15,9 +15,8 @@ const en = {
   'app.offline':
     "You're offline. You can still look at farms you've already opened.",
   'app.howItWorks':
-    'How it works: green cover is measured by satellite and is best read as a trend, not an exact figure. Weather comes from Open-Meteo, crops from the Western Cape crop census. Data you have looked at is kept on this phone so it opens faster.',
+    'How it works: green cover comes from NASA satellite readings and is best read as a trend, not an exact figure. Weather comes from Open-Meteo, farm boundaries from the Surveyor-General. Data you have looked at is kept on this device so it opens faster.',
   // account
-  'account.local': 'Farms saved on this device',
   'account.signIn': 'Sign in to save farms',
   'account.signOut': 'Sign out',
   'account.email': 'Your email address',
@@ -158,7 +157,8 @@ const en = {
   'verdict.drier': 'Drier than {a}',
   'verdict.sameRain': 'About as much rain as {a}',
   'verdict.loading': 'Checking your farm…',
-  'verdict.why.cover': 'Green cover {dir} {n} points ({b}% vs {a}%).',
+  'verdict.why.cover': 'Green cover {dir} {n} {pts} ({b}% vs {a}%).',
+  'verdict.why.coverSame': 'Green cover unchanged ({b}% vs {a}%).',
   'verdict.why.rain': 'Rain {dir} {pct}% ({b} mm vs {a} mm).',
   'verdict.up': 'up',
   'verdict.down': 'down',
@@ -181,6 +181,8 @@ const en = {
   'fig.noChange': 'No change',
   'unit.days': 'days',
   'unit.points': 'pts',
+  'unit.point': 'point',
+  'unit.pointsLong': 'points',
   'fig.stillLoading': 'Still loading some readings…',
   // explain
   'explain.button': 'Explain in plain words',
@@ -289,8 +291,7 @@ const af: Record<Key, string> = {
   'app.offline':
     'Jy is vanlyn. Jy kan nog plase bekyk wat jy reeds oopgemaak het.',
   'app.howItWorks':
-    'Hoe dit werk: groenbedekking word met satelliet gemeet en lees die beste as ’n neiging, nie ’n presiese syfer nie. Die weer kom van Open-Meteo, gewasse van die Wes-Kaapse gewassensus. Data wat jy bekyk het, word op hierdie foon gehou sodat dit vinniger oopmaak.',
-  'account.local': 'Plase op hierdie toestel gestoor',
+    'Hoe dit werk: groenbedekking kom van NASA-satellietlesings en lees die beste as ’n neiging, nie ’n presiese syfer nie. Die weer kom van Open-Meteo, plaasgrense van die Landmeter-generaal. Data wat jy bekyk het, word op hierdie toestel gehou sodat dit vinniger oopmaak.',
   'account.signIn': 'Teken in om plase te stoor',
   'account.signOut': 'Teken uit',
   'account.email': 'Jou e-posadres',
@@ -425,7 +426,8 @@ const af: Record<Key, string> = {
   'verdict.drier': 'Droër as {a}',
   'verdict.sameRain': 'Omtrent soveel reën as {a}',
   'verdict.loading': 'Kyk na jou plaas…',
-  'verdict.why.cover': 'Groenbedekking {dir} {n} punte ({b}% teenoor {a}%).',
+  'verdict.why.cover': 'Groenbedekking {dir} {n} {pts} ({b}% teenoor {a}%).',
+  'verdict.why.coverSame': 'Groenbedekking onveranderd ({b}% teenoor {a}%).',
   'verdict.why.rain': 'Reën {dir} {pct}% ({b} mm teenoor {a} mm).',
   'verdict.up': 'op',
   'verdict.down': 'af',
@@ -447,6 +449,8 @@ const af: Record<Key, string> = {
   'fig.noChange': 'Geen verandering',
   'unit.days': 'dae',
   'unit.points': 'punte',
+  'unit.point': 'punt',
+  'unit.pointsLong': 'punte',
   'fig.stillLoading': 'Laai nog sommige lesings…',
   'explain.button': 'Verduidelik in gewone woorde',
   'explain.busy': 'Skryf…',

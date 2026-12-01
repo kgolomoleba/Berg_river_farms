@@ -195,15 +195,20 @@ export function verdict(
   const cover = b.meanCover - a.meanCover
   const rainPct =
     a.totalRain > 0 ? ((b.totalRain - a.totalRain) / a.totalRain) * 100 : NaN
-  if (Number.isFinite(cover))
+  if (Number.isFinite(cover)) {
+    const n = Math.abs(cover).toFixed(0)
+    const pcts = { a: a.meanCover.toFixed(0), b: b.meanCover.toFixed(0) }
     reasons.push(
-      t('verdict.why.cover', {
-        dir: t(cover >= 0 ? 'verdict.up' : 'verdict.down'),
-        n: Math.abs(cover).toFixed(0),
-        a: a.meanCover.toFixed(0),
-        b: b.meanCover.toFixed(0),
-      })
+      n === '0'
+        ? t('verdict.why.coverSame', pcts)
+        : t('verdict.why.cover', {
+            dir: t(cover >= 0 ? 'verdict.up' : 'verdict.down'),
+            n,
+            pts: t(n === '1' ? 'unit.point' : 'unit.pointsLong'),
+            ...pcts,
+          })
     )
+  }
   if (Number.isFinite(rainPct))
     reasons.push(
       t('verdict.why.rain', {

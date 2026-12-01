@@ -5,6 +5,7 @@ import {
   dayIndex,
   describe,
   periodDays,
+  verdict,
 } from '../stats'
 import type { DailyWeather } from '../api'
 
@@ -83,5 +84,22 @@ group('describe', () => {
     const text = describe(a, b, 'A', 'B').join(' ')
     expect(text).toMatch(/about the same/)
     expect(text).toMatch(/Rain was similar/)
+  })
+})
+
+group('verdict wording', () => {
+  // NDVI 0.535 -> 30.3% cover; 0.540 -> 31.0%; 0.5 -> 25%
+  const at = (ndvi: number) =>
+    computeStats(weather([1, 1, 1]), [{ date: '2025-06-01', ndvi }])
+  it('says "1 point", not "1 points"', () => {
+    const v = verdict(at(0.535), at(0.54), '2025')
+    expect(v.reasons[0]).toMatch(/up 1 point \(/)
+  })
+  it('says "unchanged" instead of "0 points"', () => {
+    const v = verdict(at(0.535), at(0.536), '2025')
+    expect(v.reasons[0]).toMatch(/unchanged/)
+  })
+  it('keeps "points" for more than one', () => {
+    expect(verdict(at(0.5), at(0.535), '2025').reasons[0]).toMatch(/5 points/)
   })
 })
