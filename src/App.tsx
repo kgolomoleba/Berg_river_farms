@@ -212,7 +212,20 @@ function Main({ onLang }: { onLang: (l: Lang) => void }) {
             text: t('find.added', { name: f.name, ha: fmtHa(f.areaHa) }),
           })
       } catch {
-        setNotice({ text: t('find.boundaryError'), error: true })
+        // The boundary lookup itself failed (network/server issue, not just
+        // "no farm here") -- offer the one path that never depends on it.
+        setPicking(false)
+        const name = await dialog.prompt(
+          t('find.boundaryErrorPrompt'),
+          t('find.pointDefault'),
+          t('find.add')
+        )
+        if (name) {
+          await add([{ id: store.newId(), name, lat, lon, source: 'map point' }])
+          setNotice(null)
+        } else {
+          setNotice({ text: t('find.boundaryError'), error: true })
+        }
       } finally {
         setPicking(false)
       }

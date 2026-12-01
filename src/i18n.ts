@@ -70,6 +70,8 @@ const en = {
   'find.noBoundary': 'No farm found there. Zoom in and tap inside a farm.',
   'find.boundaryError':
     "Couldn't look up farm boundaries right now. Try again, or add the farm as a point.",
+  'find.boundaryErrorPrompt':
+    "Couldn't look up the farm boundary right now. Add this spot as a point instead? You can always replace it with the real outline later.",
   'find.added': 'Added {name} ({ha}).',
   'find.outside':
     '{name} looks like it is outside the Berg River area. Add it anyway?',
@@ -323,6 +325,8 @@ const af: Record<Key, string> = {
     'Geen plaas daar gevind nie. Zoem in en tik binne-in ’n plaas.',
   'find.boundaryError':
     'Kon nie nou plaasgrense opsoek nie. Probeer weer, of voeg die plaas as ’n punt by.',
+  'find.boundaryErrorPrompt':
+    'Kon nie nou die plaasgrens opsoek nie. Voeg eerder hierdie plek as ’n punt by? Jy kan dit later altyd met die regte buitelyn vervang.',
   'find.added': '{name} ({ha}) bygevoeg.',
   'find.outside':
     '{name} lyk of dit buite die Bergrivier-gebied is. Voeg dit tog by?',
