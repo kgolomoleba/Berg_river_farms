@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useI18n, locale, type Key } from './i18n'
 import {
   LATEST,
+  MAX_PERIOD_YEARS,
   periodErrorKey,
   periodName,
   presets,
@@ -36,7 +37,8 @@ export function periodsError(
 ): string | null {
   for (const p of periods) {
     const e = periodErrorKey(p)
-    if (e) return t(e.key, { date: e.date ?? '' })
+    if (e)
+      return t(e.key, { date: e.date ?? '', years: String(MAX_PERIOD_YEARS) })
   }
   return null
 }

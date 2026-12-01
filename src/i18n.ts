@@ -57,7 +57,7 @@ const en = {
   'err.backwards': 'The end date is before the start date.',
   'err.tooLate': 'Weather is only available up to {date}.',
   'err.tooEarly': 'Satellite readings start in February 2000.',
-  'err.tooLong': 'Keep each period to one year or less.',
+  'err.tooLong': 'Keep each period to {years} years or less.',
   // finding farms
   'find.title': 'Find your farm',
   'find.myLocation': '📍 Use my location',
@@ -312,7 +312,7 @@ const af: Record<Key, string> = {
   'err.backwards': 'Die einddatum is voor die begindatum.',
   'err.tooLate': 'Weer is net beskikbaar tot {date}.',
   'err.tooEarly': 'Satellietlesings begin in Februarie 2000.',
-  'err.tooLong': 'Hou elke tydperk tot een jaar of minder.',
+  'err.tooLong': 'Hou elke tydperk tot {years} jaar of minder.',
   'find.title': 'Vind jou plaas',
   'find.myLocation': '📍 Gebruik my ligging',
   'find.locating': 'Soek jou ligging…',

@@ -6,15 +6,14 @@ const iso = (d: Date) => d.toISOString().slice(0, 10)
 /** Latest day with weather data (the archive runs about 5 days behind). */
 export const LATEST = iso(new Date(Date.now() - 6 * DAY))
 export const EARLIEST = '2000-02-18' // first MODIS composite
-
-export function periodError(p: Period): string | null {
-  if (!p.start || !p.end) return 'Pick both dates.'
-  if (p.end < p.start) return 'The end date is before the start date.'
-  if (p.end > LATEST) return `Weather data is available up to ${LATEST}.`
-  if (p.start < EARLIEST) return 'Satellite data starts in February 2000.'
-  if (periodDays(p) > 366) return 'Keep each period to one year or less.'
-  return null
-}
+/**
+ * How long a single compared period may be. Not a service limit -- NASA and
+ * Open-Meteo handle far longer ranges fine (the History tab fetches 3 years
+ * in one go) -- just a sane ceiling so two such periods fetched in parallel
+ * (for "own dates") stay quick and the charts stay readable.
+ */
+export const MAX_PERIOD_YEARS = 5
+const MAX_PERIOD_DAYS = MAX_PERIOD_YEARS * 366
 
 const shiftYears = (d: string, by: number) =>
   `${Number(d.slice(0, 4)) + by}${d.slice(4)}`
@@ -120,7 +119,7 @@ export function periodErrorKey(p: Period): {
   if (p.end < p.start) return { key: 'err.backwards' }
   if (p.end > LATEST) return { key: 'err.tooLate', date: LATEST }
   if (p.start < EARLIEST) return { key: 'err.tooEarly' }
-  if (periodDays(p) > 366) return { key: 'err.tooLong' }
+  if (periodDays(p) > MAX_PERIOD_DAYS) return { key: 'err.tooLong' }
   return null
 }
 

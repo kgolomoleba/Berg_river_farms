@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { fromHash, periodError, periodName, presets, toHash } from '../periods'
+import {
+  fromHash,
+  periodErrorKey,
+  periodName,
+  presets,
+  toHash,
+} from '../periods'
 import { allFarmsCsv, farmCsv, toCsv } from '../exports'
 import { periodDays } from '../stats'
 
@@ -31,12 +37,21 @@ describe('presets', () => {
   })
 })
 
-describe('periodError', () => {
-  it('rejects backwards, too long, or too early periods', () => {
-    expect(periodError(P('2025-06-01', '2025-05-01'))).toMatch(/before/)
-    expect(periodError(P('2023-01-01', '2024-06-01'))).toMatch(/one year/)
-    expect(periodError(P('1999-01-01', '1999-02-01'))).toMatch(/2000/)
-    expect(periodError(P('2025-05-01', '2025-10-31'))).toBeNull()
+describe('periodErrorKey', () => {
+  it('rejects backwards, too early, or too long periods', () => {
+    expect(periodErrorKey(P('2025-06-01', '2025-05-01'))?.key).toBe(
+      'err.backwards'
+    )
+    expect(periodErrorKey(P('1999-01-01', '1999-02-01'))?.key).toBe(
+      'err.tooEarly'
+    )
+    // A single period well within the 5-year ceiling is fine...
+    expect(periodErrorKey(P('2023-01-01', '2024-06-01'))).toBeNull()
+    // ...but a period longer than that is rejected.
+    expect(periodErrorKey(P('2015-01-01', '2024-06-01'))?.key).toBe(
+      'err.tooLong'
+    )
+    expect(periodErrorKey(P('2025-05-01', '2025-10-31'))).toBeNull()
   })
 })
 
