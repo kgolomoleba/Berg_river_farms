@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { POST, validate } from '../../api/sentinel-ndvi'
+import { POST, dropCloudDips, validate } from '../../api/sentinel-ndvi'
 
 // A ~1 km square near Paarl, as the app sends it.
 const farm = {
@@ -75,5 +75,19 @@ describe('Sentinel-2 Vercel function', () => {
     expect(validate({ geometry: farm, start: '2018-01-01', end: '2025-01-01' })).toMatch(/5 years/)
     // 3 years is fine (the app allows up to 5)
     expect(validate({ geometry: farm, start: '2022-01-01', end: '2025-01-01' })).toBeNull()
+  })
+})
+
+describe('dropCloudDips', () => {
+  it('drops one-off cloud dips seen in live Paarl readings, keeps real change', () => {
+    // Real Sentinel-2 values from a farm south of Paarl, winter 2026.
+    const live = [0.6269, 0.1918, 0.643, 0.6611, 0.4666, 0.6497, 0.5742, 0.5705]
+    const kept = dropCloudDips(live.map((ndvi) => ({ ndvi }))).map((p) => p.ndvi)
+    expect(kept).toEqual([0.6269, 0.643, 0.6611, 0.6497, 0.5742, 0.5705])
+  })
+  it('keeps a real steady decline and the first/last readings', () => {
+    const decline = [0.7, 0.6, 0.45, 0.3, 0.2].map((ndvi) => ({ ndvi }))
+    expect(dropCloudDips(decline)).toHaveLength(5)
+    expect(dropCloudDips([{ ndvi: 0.1 }, { ndvi: 0.6 }])).toHaveLength(2)
   })
 })

@@ -116,6 +116,24 @@ export function validate(b: Body): string | null {
   return null
 }
 
+/** How far a reading may fall below BOTH neighbours before it's treated as cloud. */
+const DIP = 0.15
+
+/**
+ * Drop readings that fall sharply below both the reading before and after:
+ * cloud or cloud shadow the scene classification missed. Real crops don't
+ * go brown for one 5-day window and recover. (Seen live near Paarl: 0.19
+ * between 0.63 and 0.64 in July.) First and last readings are kept.
+ */
+export function dropCloudDips<T extends { ndvi: number }>(points: T[]): T[] {
+  return points.filter((p, i) => {
+    const prev = points[i - 1]
+    const next = points[i + 1]
+    if (!prev || !next) return true
+    return !(p.ndvi < prev.ndvi - DIP && p.ndvi < next.ndvi - DIP)
+  })
+}
+
 export async function POST(request: Request): Promise<Response> {
   const id = process.env.CDSE_CLIENT_ID
   const secret = process.env.CDSE_CLIENT_SECRET
@@ -185,9 +203,10 @@ export async function POST(request: Request): Promise<Response> {
         ndvi: Math.round(p.ndvi * 10000) / 10000,
         clear: Math.round(p.clear * 100) / 100,
       }))
+    const kept = dropCloudDips(points)
 
     const recent = Date.parse(body.end!) > Date.now() - 10 * 86_400_000
-    return json({ source: 'sentinel-2', points }, 200, {
+    return json({ source: 'sentinel-2', points: kept }, 200, {
       'Cache-Control': recent ? 'max-age=3600' : 'public, max-age=86400',
     })
   } catch (e) {
