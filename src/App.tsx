@@ -15,6 +15,8 @@ import {
 } from './area'
 import {
   boundariesAt,
+  findFarmByNumber,
+  type Division,
   normaliseLayerUrl,
   readBoundaryFile,
   type BoundaryFeature,
@@ -275,6 +277,36 @@ function Main({ onLang }: { onLang: (l: Lang) => void }) {
     [layerUrl, add, dialog, picking, t]
   )
 
+  /** Jump straight to a farm by its title-deed number ("750", "RE/750"). */
+  const onFindNumber = useCallback(
+    async (division: Division, number: string) => {
+      if (picking) return
+      setPicking(true)
+      setNotice(null)
+      try {
+        const found = await findFarmByNumber(division, number)
+        if (!found.length)
+          return setNotice({
+            text: t('find.numberNone', {
+              number: number.trim().toUpperCase(),
+              division: division[0] + division.slice(1).toLowerCase(),
+            }),
+            error: true,
+          })
+        const f = farmFromFeature(found[0], 'Cape Farm Mapper')
+        if (await add([f]))
+          setNotice({
+            text: t('find.added', { name: f.name, ha: fmtHa(f.areaHa) }),
+          })
+      } catch {
+        setNotice({ text: t('find.boundaryError'), error: true })
+      } finally {
+        setPicking(false)
+      }
+    },
+    [add, picking, t]
+  )
+
   const onImport = async (file: File | undefined) => {
     if (!file) return
     try {
@@ -353,6 +385,7 @@ function Main({ onLang }: { onLang: (l: Lang) => void }) {
           onLayerInput={setLayerInput}
           onSelect={setSelectedId}
           onMapClick={onMapClick}
+          onFindNumber={onFindNumber}
           onRemove={removeFarm}
           onImport={onImport}
         />

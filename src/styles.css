@@ -1818,3 +1818,24 @@ button.primary, .actions button:first-child { box-shadow: 0 6px 16px color-mix(i
   font-weight: 600;
   white-space: nowrap;
 }
+
+/* find by title-deed farm number */
+.find-number {
+  margin-top: 12px;
+}
+.find-number-label {
+  display: block;
+  font-size: 0.82rem;
+  color: var(--text-2);
+  margin-bottom: 6px;
+}
+.find-number-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: 6px;
+}
+.find-number-row input,
+.find-number-row select {
+  min-width: 0;
+  min-height: 40px;
+}

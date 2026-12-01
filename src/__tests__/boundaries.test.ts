@@ -1,7 +1,9 @@
 // @vitest-environment jsdom
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   SG_SERVICE,
+  cleanFarmNumber,
+  findFarmByNumber,
   nameFrom,
   normaliseLayerUrl,
   readBoundaryFile,
@@ -151,5 +153,42 @@ describe('boundary service setting', () => {
       'https://example.org/arcgis/rest/services/X/MapServer/0'
     )
     localStorage.clear()
+  })
+})
+
+describe('find by farm number', () => {
+  afterEach(() => vi.unstubAllGlobals())
+  it('accepts title-deed numbers and nothing else', () => {
+    expect(cleanFarmNumber('750')).toBe('750')
+    expect(cleanFarmNumber(' re/750 ')).toBe('RE/750')
+    expect(cleanFarmNumber('1/396')).toBe('1/396')
+    expect(cleanFarmNumber('Farm 750')).toBe('750')
+    expect(cleanFarmNumber("750' OR 1=1")).toBeNull()
+    expect(cleanFarmNumber('/750')).toBeNull()
+    expect(cleanFarmNumber('')).toBeNull()
+  })
+  it('asks for the exact portion, then the whole farm, by plain equality', async () => {
+    const wheres: string[] = []
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) => {
+        const u = new URL(url)
+        wheres.push(`${u.pathname.split('/').slice(-2, -1)[0]}: ${u.searchParams.get('where')}`)
+        const hit = u.pathname.includes('/3/query')
+        return new Response(
+          JSON.stringify({
+            features: hit
+              ? [{ attributes: { TAG_VALUE: '750', RD_name: 'PAARL' }, geometry: { rings: [[[18.9, -33.8], [18.91, -33.8], [18.91, -33.81], [18.9, -33.8]]] } }]
+              : [],
+          })
+        )
+      })
+    )
+    const found = await findFarmByNumber('PAARL', '750')
+    expect(wheres).toEqual([
+      "2: RD_name='PAARL' AND TAG_VALUE='750'",
+      "3: RD_name='PAARL' AND TAG_VALUE='750'",
+    ])
+    expect(found[0].name).toBe('Farm 750, Paarl')
   })
 })

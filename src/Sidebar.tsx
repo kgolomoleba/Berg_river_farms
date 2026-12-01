@@ -2,7 +2,7 @@ import { useState } from 'react'
 import FarmMap, { type MapFocus } from './FarmMap'
 import Icon from './Icon'
 import { TOWNS } from './area'
-import { SG_SERVICE } from './boundaries'
+import { DIVISIONS, SG_SERVICE, type Division } from './boundaries'
 import { useDialog } from './Dialog'
 import type { Farm } from './farms'
 import type { MultiPolygon } from './geo'
@@ -25,6 +25,7 @@ type Props = {
   onLayerInput: (v: string) => void
   onSelect: (id: string) => void
   onMapClick: (lat: number, lon: number) => void
+  onFindNumber: (division: Division, number: string) => void
   onRemove: (f: Farm) => void
   onImport: (file: File | undefined) => void
 }
@@ -35,6 +36,8 @@ export default function Sidebar(p: Props) {
   const [filter, setFilter] = useState('')
   const [focus, setFocus] = useState<MapFocus | null>(null)
   const [locating, setLocating] = useState(false)
+  const [farmNo, setFarmNo] = useState('')
+  const [division, setDivision] = useState<Division>('PAARL')
   const [findMsg, setFindMsg] = useState<{
     text: string
     error?: boolean
@@ -100,6 +103,42 @@ export default function Sidebar(p: Props) {
             ))}
           </select>
         </div>
+        <form
+          className="find-number"
+          onSubmit={(e) => {
+            e.preventDefault()
+            if (farmNo.trim()) p.onFindNumber(division, farmNo)
+          }}
+        >
+          <label className="find-number-label" htmlFor="farm-no">
+            {t('find.numberLabel')}
+          </label>
+          <div className="find-number-row">
+            <input
+              id="farm-no"
+              value={farmNo}
+              onChange={(e) => setFarmNo(e.target.value)}
+              placeholder={t('find.numberPlaceholder')}
+              inputMode="text"
+              autoComplete="off"
+              maxLength={12}
+            />
+            <select
+              value={division}
+              onChange={(e) => setDivision(e.target.value as Division)}
+              aria-label={t('find.division')}
+            >
+              {DIVISIONS.map((d) => (
+                <option key={d} value={d}>
+                  {d[0] + d.slice(1).toLowerCase()}
+                </option>
+              ))}
+            </select>
+            <button type="submit" disabled={p.picking || !farmNo.trim()}>
+              {t('find.numberGo')}
+            </button>
+          </div>
+        </form>
       </div>
 
       <FarmMap

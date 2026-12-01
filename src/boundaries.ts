@@ -288,3 +288,78 @@ function parseKml(text: string): BoundaryFeature[] {
   })
   return out
 }
+
+/** Registration divisions around the Berg River, most common first. */
+export const DIVISIONS = [
+  'PAARL',
+  'MALMESBURY',
+  'PIKETBERG',
+  'TULBAGH',
+  'STELLENBOSCH',
+  'WORCESTER',
+  'CERES',
+  'CLANWILLIAM',
+  'CALEDON',
+  'CAPE',
+] as const
+export type Division = (typeof DIVISIONS)[number]
+
+/**
+ * A farm number as written on a title deed: "750", "RE/750" (remainder of
+ * farm 750) or "1/396" (portion 1 of farm 396). Only digits, letters and
+ * "/" are kept, so nothing else can reach the service's query. Null if it
+ * isn't a farm number at all.
+ */
+export function cleanFarmNumber(raw: string): string | null {
+  const s = raw.toUpperCase().replace(/\s+/g, '').replace(/^FARM/, '')
+  return /^(RE|\d{1,5})?\/?\d{1,5}$/.test(s) && !s.startsWith('/') ? s : null
+}
+
+/**
+ * Find a farm by its Surveyor-General number in a registration division:
+ * the exact portion if there is one ("RE/750", "1/396"), otherwise the whole
+ * farm ("750"). Plain "=" only: the service's firewall rejects LIKE/UPPER().
+ */
+export async function findFarmByNumber(
+  division: Division,
+  raw: string
+): Promise<BoundaryFeature[]> {
+  const number = cleanFarmNumber(raw)
+  if (!number || !DIVISIONS.includes(division)) return []
+  const where = `RD_name='${division}' AND TAG_VALUE='${number}'`
+  for (const layer of [2, 3]) {
+    const q = new URLSearchParams({
+      where,
+      outFields: '*',
+      returnGeometry: 'true',
+      outSR: '4326',
+      f: 'json',
+    })
+    let res: Response
+    try {
+      res = await fetch(`${SG_SERVICE}/${layer}/query?${q}`, {
+        signal: AbortSignal.timeout(20_000),
+      })
+    } catch {
+      throw new Error(unreachable)
+    }
+    if (!res.ok) throw new Error(`the service answered ${res.status}`)
+    const body = (await res.json()) as {
+      error?: { message?: string }
+      features?: { attributes?: Record<string, unknown>; geometry?: { rings?: Ring[] } }[]
+    }
+    if (body.error) throw new Error(body.error.message || 'the service returned an error')
+    const found = (body.features ?? [])
+      .filter((f) => f.geometry?.rings?.length)
+      .map((f) => {
+        const attributes = f.attributes ?? {}
+        return {
+          name: nameFrom(attributes, `Farm ${number}`),
+          boundary: fromEsriRings(f.geometry!.rings!),
+          attributes,
+        }
+      })
+    if (found.length) return found
+  }
+  return []
+}
