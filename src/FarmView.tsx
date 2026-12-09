@@ -202,22 +202,27 @@ export default function FarmView(p: Props) {
         />
       )}
 
-      <div className="actions no-print">
-        <button
-          type="button"
-          onClick={exportCsv}
-          disabled={!p.data.weather.data && !p.data.ndvi.data}
-          title={t('farm.downloadHint')}
-        >
-          <Icon name="download" /> {t('farm.download')}
-        </button>
-        <button type="button" onClick={() => setPrinting(true)}>
-          <Icon name="print" /> {t('farm.print')}
-        </button>
-        <button type="button" onClick={share}>
-          <Icon name="share" /> {copied ? t('farm.copied') : t('farm.share')}
-        </button>
-      </div>
+      <details className="actions no-print">
+        <summary>
+          <Icon name="chevronDown" /> {t('actions.title')}
+        </summary>
+        <div className="action-list">
+          <button
+            type="button"
+            onClick={exportCsv}
+            disabled={!p.data.weather.data && !p.data.ndvi.data}
+            title={t('farm.downloadHint')}
+          >
+            <Icon name="download" /> {t('farm.download')}
+          </button>
+          <button type="button" onClick={() => setPrinting(true)}>
+            <Icon name="print" /> {t('farm.print')}
+          </button>
+          <button type="button" onClick={share}>
+            <Icon name="share" /> {copied ? t('farm.copied') : t('farm.share')}
+          </button>
+        </div>
+      </details>
       <FreshnessLine
         updatedAt={p.data.updatedAt}
         onRefresh={p.onRefresh}

@@ -72,7 +72,7 @@ export default function AllFarms({
   const done = rows?.filter((r) => r.stats).length ?? 0
 
   return (
-    <section className="all">
+    <section className="all" id="all-farms">
       <div className="all-head">
         <div>
           <h3>{t('all.title')}</h3>

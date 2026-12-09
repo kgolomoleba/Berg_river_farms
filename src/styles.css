@@ -1199,6 +1199,9 @@ td.drop {
 .phone-switch {
   display: none;
 }
+.phone-nav {
+  display: none;
+}
 @media (max-width: 900px) {
   .layout.has-farm .main {
     order: -1;
@@ -1220,6 +1223,28 @@ td.drop {
     color: var(--accent);
     font-size: 0.9rem;
     text-decoration: none;
+  }
+  .layout.has-farm .phone-nav {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+    gap: 6px;
+    position: sticky;
+    bottom: 8px;
+    z-index: 35;
+    margin: 14px 0;
+    padding: 6px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--surface) 92%, transparent);
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.12);
+    backdrop-filter: blur(12px);
+  }
+  .phone-nav button {
+    justify-content: center;
+    min-height: 44px;
+    border: 0;
+    background: transparent;
+    font-weight: 700;
   }
 }
 
@@ -1442,6 +1467,31 @@ select.big {
 .actions {
   margin-top: 18px;
 }
+.actions > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  cursor: pointer;
+  list-style: none;
+  font-weight: 600;
+}
+.actions > summary::-webkit-details-marker {
+  display: none;
+}
+.actions[open] > summary .icon {
+  transform: rotate(180deg);
+}
+.action-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
 .actions button:first-child {
   background: var(--surface);
   color: var(--text);
@@ -1536,6 +1586,35 @@ select.big {
   margin-bottom: 6px;
 }
 
+.welcome {
+  max-width: 760px;
+  margin-inline: auto;
+}
+.welcome ol {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.welcome ol li {
+  margin: 0;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 12px 14px 48px;
+  min-height: 100px;
+  line-height: 1.45;
+}
+.welcome-example {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+.welcome-example .hint {
+  max-width: 360px;
+}
+
 /* bigger touch targets on phones */
 @media (max-width: 600px) {
   button,
@@ -1578,6 +1657,12 @@ select.big {
   }
   .top-actions {
     justify-content: flex-start;
+  }
+  .welcome ol {
+    grid-template-columns: 1fr;
+  }
+  .welcome ol li {
+    min-height: 0;
   }
 }
 @media (max-width: 600px) {
@@ -1729,14 +1814,22 @@ button.primary, .actions button:first-child { box-shadow: 0 6px 16px color-mix(i
 /* phones: presets wrap instead of hiding off-screen; actions in one row */
 @media (max-width: 600px) {
   .presets {
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     overflow: visible;
   }
-  .actions {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
+  .chip {
+    width: 100%;
+    justify-content: center;
   }
-  .actions button {
+  .actions {
+    width: 100%;
+  }
+  .actions .action-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .actions .action-list button {
     justify-content: center;
     padding: 8px 6px;
     font-size: 0.82rem;
@@ -1781,6 +1874,17 @@ button.primary, .actions button:first-child { box-shadow: 0 6px 16px color-mix(i
 .map .leaflet-dragging .leaflet-container,
 .map.leaflet-dragging {
   cursor: grabbing;
+}
+
+/* Keep the welcome steps easy to scan at every screen size. */
+@media (min-width: 601px) {
+  .welcome ol {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .welcome ol li {
+    min-height: 112px;
+  }
 }
 
 /* first visit: one tap to a real example farm */

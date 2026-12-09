@@ -107,16 +107,20 @@ const en = {
   'farms.switch': 'Choose a farm',
   'farms.toMap': 'Map & add farms ↓',
   // welcome
-  'welcome.title': 'Welcome! Three steps:',
+  'welcome.title': 'How to find your farm:',
   'welcome.example': 'See an example farm',
   'welcome.exampleHint': 'A real farm near Paarl, with its boundary and satellite readings.',
-  'welcome.1': 'Find your farm: use your location or pick your town.',
+  'welcome.1': 'Use your location or choose a town to find your area.',
   'welcome.2':
-    'Tap inside your farm on the map. Its outline and size load by themselves.',
+    'Tap inside your farm. Its name, outline and size are looked up for you.',
   'welcome.3':
-    'See at a glance if the farm is greener or drier than last year.',
+    'See immediately whether the farm is greener or drier than before.',
   'welcome.signIn':
     'Sign in (top of the page) to see your farms on any phone or computer.',
+  'nav.summary': 'Farm',
+  'nav.map': 'Map',
+  'nav.all': 'All farms',
+  'actions.title': 'More actions',
   // farm view
   'farm.rename': 'Rename',
   'farm.save': 'Save',
@@ -381,7 +385,7 @@ const af: Record<Key, string> = {
   'farms.badService': 'Daardie adres lyk nie reg nie.',
   'farms.switch': 'Kies ’n plaas',
   'farms.toMap': 'Kaart en plase byvoeg ↓',
-  'welcome.title': 'Welkom! Drie stappe:',
+  'welcome.title': 'Hoe om te begin:',
   'welcome.example': 'Wys ’n voorbeeldplaas',
   'welcome.exampleHint': '’n Regte plaas naby Paarl, met sy grens en satellietlesings.',
   'welcome.1': 'Vind jou plaas: gebruik jou ligging of kies jou dorp.',
@@ -391,6 +395,10 @@ const af: Record<Key, string> = {
     'Sien met een oogopslag of die plaas groener of droër as verlede jaar is.',
   'welcome.signIn':
     'Teken in (bo-aan die bladsy) om jou plase op enige foon of rekenaar te sien.',
+  'nav.summary': 'Plaas',
+  'nav.map': 'Kaart',
+  'nav.all': 'Alle plase',
+  'actions.title': 'Meer opsies',
   'farm.rename': 'Hernoem',
   'farm.save': 'Stoor',
   'farm.cancel': 'Kanselleer',

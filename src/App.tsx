@@ -408,6 +408,43 @@ function Main({ onLang }: { onLang: (l: Lang) => void }) {
                   {t('farms.toMap')}
                 </a>
               </div>
+              <nav className="phone-nav no-print" aria-label="Farm navigation">
+                <button
+                  type="button"
+                  onClick={() =>
+                    document.querySelector('.farm-view')?.scrollIntoView({
+                      behavior: 'smooth',
+                      block: 'start',
+                    })
+                  }
+                >
+                  {t('nav.summary')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    document.getElementById('farms')?.scrollIntoView({
+                      behavior: 'smooth',
+                      block: 'start',
+                    })
+                  }
+                >
+                  {t('nav.map')}
+                </button>
+                {farms.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      document.getElementById('all-farms')?.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start',
+                      })
+                    }
+                  >
+                    {t('nav.all')}
+                  </button>
+                )}
+              </nav>
               <FarmView
                 key={selected.id}
                 farm={selected}
