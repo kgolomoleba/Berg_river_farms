@@ -1,6 +1,7 @@
 import type { MonthlyWeather } from './history'
 import type { NdviPoint } from './api'
 import { coverFromNdvi } from './stats'
+import { COVER_CHANGE_THRESHOLD } from './comparisons'
 
 export type RegionalView = 'monthly' | 'seasonal'
 export type TrendStatus = 'improved' | 'declined' | 'unchanged' | 'unknown'
@@ -157,9 +158,9 @@ export function buildRegionalTrends(
     const status: TrendStatus =
       change == null
         ? 'unknown'
-        : change >= 5
+        : change >= COVER_CHANGE_THRESHOLD
           ? 'improved'
-          : change <= -5
+          : change <= -COVER_CHANGE_THRESHOLD
             ? 'declined'
             : 'unchanged'
     if (cover != null) previousCover = cover

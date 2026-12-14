@@ -1197,6 +1197,87 @@ select:focus-visible,
   gap: 8px;
   margin-bottom: 12px;
 }
+.farm-intelligence {
+  margin: 12px 0;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+.intelligence-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.intelligence-head h5 {
+  margin: 0;
+  font-size: 0.92rem;
+}
+.intelligence-head .hint {
+  margin: 3px 0 0;
+}
+.intelligence-regional-rain {
+  flex: none;
+  color: var(--text-2);
+  font-size: 0.78rem;
+}
+.intelligence-table {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.intelligence-row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 54px 150px minmax(180px, 1fr) 120px minmax(180px, 1.2fr);
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 7px 9px;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  box-shadow: none;
+  cursor: pointer;
+  font-size: 0.76rem;
+}
+.intelligence-row:last-child {
+  border-bottom: 0;
+}
+.intelligence-row span {
+  min-width: 0;
+}
+.intelligence-row small {
+  display: block;
+  margin-top: 2px;
+  color: var(--text-3);
+  font-size: 0.68rem;
+}
+.intelligence-labels {
+  min-height: 36px;
+  background: var(--surface-2);
+  cursor: default;
+}
+.intelligence-farm-name {
+  font-weight: 800;
+}
+.intelligence-status-above {
+  border-left: 3px solid var(--ok);
+}
+.intelligence-status-below {
+  border-left: 3px solid var(--error);
+}
+.intelligence-status-around {
+  border-left: 3px solid var(--accent);
+}
+.intelligence-status-unknown {
+  border-left: 3px solid var(--text-3);
+}
 .comparison-card {
   min-height: 92px;
   display: flex;
@@ -1596,6 +1677,21 @@ td.drop {
   }
   .comparison-card {
     min-height: 82px;
+  }
+  .intelligence-head {
+    flex-direction: column;
+  }
+  .intelligence-labels {
+    display: none;
+  }
+  .intelligence-row {
+    grid-template-columns: 42px 1fr;
+    align-items: start;
+  }
+  .intelligence-row > span:nth-child(3),
+  .intelligence-row > span:nth-child(4),
+  .intelligence-row > span:nth-child(5) {
+    grid-column: 2;
   }
   .comparison-row {
     grid-template-columns: 1fr;

@@ -1,7 +1,9 @@
-import type { FarmComparison } from './comparisons'
+import {
+  COVER_CHANGE_THRESHOLD,
+  type FarmComparison,
+} from './comparisons'
 import type { RegionalTrendPoint } from './regional'
 
-export const COVER_CHANGE_THRESHOLD = 5
 export const RAIN_CHANGE_THRESHOLD = 10
 export const MIN_SUPPORTING_FARMS = 2
 

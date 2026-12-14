@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   buildFarmComparisons,
+  buildFarmIntelligence,
   needsAttention,
   strongestImprovement,
 } from '../comparisons'
@@ -104,5 +105,46 @@ describe('farm comparisons', () => {
     ])[0]
     expect(result.previousRain).toBeNull()
     expect(result.rainChangePct).toBeNull()
+  })
+
+  it('ranks farms against the regional current-cover average', () => {
+    const comparisons = buildFarmComparisons([
+      { farm: { id: 'a', name: 'A' }, stats: [stats(40, 80), stats(58, 120)] },
+      { farm: { id: 'b', name: 'B' }, stats: [stats(50, 100), stats(50, 100)] },
+      { farm: { id: 'c', name: 'C' }, stats: [stats(55, 90), stats(43, 80)] },
+    ])
+    const intelligence = buildFarmIntelligence(comparisons)
+
+    expect(intelligence.regionalCover).toBeCloseTo(50.333, 2)
+    expect(intelligence.farms.map((row) => row.id)).toEqual(['a', 'b', 'c'])
+    expect(intelligence.farms[0].rank).toBe(1)
+    expect(intelligence.farms[0].status).toBe('above')
+    expect(intelligence.farms[1].status).toBe('around')
+    expect(intelligence.farms[2].status).toBe('below')
+  })
+
+  it('does not rank or classify farms with insufficient regional cover data', () => {
+    const comparisons = buildFarmComparisons([
+      { farm: { id: 'a', name: 'A' }, stats: [stats(40, 80), stats(58, 120)] },
+    ])
+    const intelligence = buildFarmIntelligence(comparisons)
+
+    expect(intelligence.regionalCover).toBeNull()
+    expect(intelligence.farms[0].rank).toBeNull()
+    expect(intelligence.farms[0].status).toBe('unknown')
+  })
+
+  it('shows unavailable cover and trend values without invented measurements', () => {
+    const comparisons = buildFarmComparisons([
+      { farm: { id: 'a', name: 'A' }, stats: [stats(Number.NaN, 80), stats(Number.NaN, 120)] },
+      { farm: { id: 'b', name: 'B' }, stats: [stats(50, 100), stats(50, 100)] },
+    ])
+    const intelligence = buildFarmIntelligence(comparisons)
+    const unavailable = intelligence.farms.find((row) => row.id === 'a')
+
+    expect(unavailable?.rank).toBeNull()
+    expect(unavailable?.currentCover).toBeNull()
+    expect(unavailable?.coverDifference).toBeNull()
+    expect(unavailable?.trend).toBe('unknown')
   })
 })

@@ -346,6 +346,35 @@ const en = {
   'compare.none': 'None',
   'compare.disclaimer':
     'A 5-point or greater change is shown as improving or declining; smaller changes are relatively unchanged. Missing readings remain missing.',
+  'intelligence.title': 'Regional farm intelligence',
+  'intelligence.hint':
+    'Ranked by current estimated green cover against the regional average of {average}% for {period}.',
+  'intelligence.insufficient':
+    'A reliable regional ranking requires at least two comparable farms with current green-cover readings.',
+  'intelligence.regionalRain':
+    'Regional average rainfall: {rain} mm',
+  'intelligence.rank': 'Rank',
+  'intelligence.farm': 'Farm',
+  'intelligence.cover': 'Vegetation performance',
+  'intelligence.trend': 'Trend',
+  'intelligence.attention': 'Attention',
+  'intelligence.noData': 'Unavailable',
+  'intelligence.noComparison': 'No comparison',
+  'intelligence.points': 'points',
+  'intelligence.pointsVsRegion': 'pts vs region',
+  'intelligence.rainVsRegion':
+    '{change} mm vs regional average',
+  'intelligence.above': 'Above regional average',
+  'intelligence.around': 'Around regional average',
+  'intelligence.below': 'Below regional average',
+  'intelligence.improving': 'Improving',
+  'intelligence.declining': 'Declining',
+  'intelligence.stable': 'Relatively stable',
+  'intelligence.attentionReason':
+    'Significant decline from the earlier period; review and monitor',
+  'intelligence.notFlagged': 'No significant decline',
+  'intelligence.disclaimer':
+    'Ranking uses equivalent current-period readings only. Vegetation is estimated; rainfall is shown as context and is not described as its cause.',
   'trends.title': 'Regional trends',
   'trends.hint':
     'Historical patterns across farms represented in this app, separate from the individual-farm comparison.',
@@ -713,6 +742,35 @@ const af: Record<Key, string> = {
   'compare.none': 'Geen',
   'compare.disclaimer':
     '’n Verandering van 5 punte of meer word as verbeterend of dalend gewys; kleiner veranderinge is omtrent onveranderd. Ontbrekende lesings bly ontbreek.',
+  'intelligence.title': 'Streeks-plaasintelligensie',
+  'intelligence.hint':
+    'Gerangskik volgens huidige geskatte groenbedekking teenoor die streekgemiddelde van {average}% vir {period}.',
+  'intelligence.insufficient':
+    '’n Betroubare streeksranglys vereis ten minste twee vergelykbare plase met huidige groenbedekkingslesings.',
+  'intelligence.regionalRain':
+    'Streekgemiddelde reënval: {rain} mm',
+  'intelligence.rank': 'Rang',
+  'intelligence.farm': 'Plaas',
+  'intelligence.cover': 'Plantegroeiprestasie',
+  'intelligence.trend': 'Tendens',
+  'intelligence.attention': 'Aandag',
+  'intelligence.noData': 'Nie beskikbaar',
+  'intelligence.noComparison': 'Geen vergelyking',
+  'intelligence.points': 'punte',
+  'intelligence.pointsVsRegion': 'punte teenoor streek',
+  'intelligence.rainVsRegion':
+    '{change} mm teenoor streekgemiddelde',
+  'intelligence.above': 'Bo streekgemiddelde',
+  'intelligence.around': 'Omstreeks streekgemiddelde',
+  'intelligence.below': 'Onder streekgemiddelde',
+  'intelligence.improving': 'Verbeter',
+  'intelligence.declining': 'Daal',
+  'intelligence.stable': 'Relatief stabiel',
+  'intelligence.attentionReason':
+    'Beduidende daling teenoor die vroeër tydperk; hersien en monitor',
+  'intelligence.notFlagged': 'Geen beduidende daling',
+  'intelligence.disclaimer':
+    'Die ranglys gebruik slegs vergelykbare huidige tydperklesings. Groenbedekking is geskat; reënval word as konteks gewys en nie as die oorsaak daarvan beskryf nie.',
   'trends.title': 'Streekneigings',
   'trends.hint':
     'Historiese patrone oor plase wat in hierdie app verteenwoordig word, apart van die individuele plaasvergelyking.',

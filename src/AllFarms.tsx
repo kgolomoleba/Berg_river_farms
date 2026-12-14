@@ -14,6 +14,7 @@ import {
   type RegionalView,
 } from './regional'
 import {
+  buildFarmIntelligence,
   buildFarmComparisons,
   needsAttention,
   strongestImprovement,
@@ -155,6 +156,7 @@ export default function AllFarms({
   const fmtHa = (ha: number) =>
     ha >= 1000 ? `${(ha / 1000).toFixed(1)}k ha` : `${fmt(ha, ha >= 100 ? 0 : 1)} ha`
   const comparisons = buildFarmComparisons(sorted ?? [])
+  const farmIntelligence = buildFarmIntelligence(comparisons)
   const selectedComparisons = comparisons.filter(
     (row) => selectedIds.includes(row.id)
   )
@@ -384,6 +386,107 @@ export default function AllFarms({
               ))}
             </div>
           )}
+
+          <section className="farm-intelligence" aria-labelledby="farm-intelligence-title">
+            <div className="intelligence-head">
+              <div>
+                <h5 id="farm-intelligence-title">{t('intelligence.title')}</h5>
+                <p className="hint">
+                  {farmIntelligence.regionalCover == null
+                    ? t('intelligence.insufficient')
+                    : t('intelligence.hint', {
+                        average: fmt(farmIntelligence.regionalCover, 1),
+                        period: names[1],
+                      })}
+                </p>
+              </div>
+              {farmIntelligence.regionalRain != null && (
+                <strong className="intelligence-regional-rain">
+                  {t('intelligence.regionalRain', {
+                    rain: fmt(farmIntelligence.regionalRain, 0),
+                  })}
+                </strong>
+              )}
+            </div>
+            {farmIntelligence.farms.length > 0 ? (
+              <div className="intelligence-table" role="table">
+                <div className="intelligence-row intelligence-labels" role="row">
+                  <strong role="columnheader">{t('intelligence.rank')}</strong>
+                  <strong role="columnheader">{t('intelligence.farm')}</strong>
+                  <strong role="columnheader">{t('intelligence.cover')}</strong>
+                  <strong role="columnheader">{t('intelligence.trend')}</strong>
+                  <strong role="columnheader">{t('intelligence.attention')}</strong>
+                </div>
+                {farmIntelligence.farms.map((row) => (
+                  <button
+                    type="button"
+                    className={`intelligence-row intelligence-status-${row.status}`}
+                    key={row.id}
+                    role="row"
+                    onClick={() => onSelect(row.id)}
+                  >
+                    <span role="cell">
+                      {row.rank ?? '—'}
+                    </span>
+                    <span role="cell" className="intelligence-farm-name">
+                      {row.name}
+                    </span>
+                    <span role="cell">
+                      {row.currentCover == null
+                        ? t('intelligence.noData')
+                        : `${fmt(row.currentCover, 1)}% · ${
+                            row.coverDifference == null
+                              ? t('intelligence.noComparison')
+                              : `${signed(row.coverDifference, 1)} ${t('intelligence.pointsVsRegion')}`
+                          }`}
+                      {row.rainDifference != null && (
+                        <small>
+                          {t('intelligence.rainVsRegion', {
+                            change: signed(row.rainDifference, 0),
+                          })}
+                        </small>
+                      )}
+                      {row.status !== 'unknown' && (
+                        <small>
+                          {t(
+                            row.status === 'above'
+                              ? 'intelligence.above'
+                              : row.status === 'below'
+                                ? 'intelligence.below'
+                                : 'intelligence.around'
+                          )}
+                        </small>
+                      )}
+                    </span>
+                    <span role="cell">
+                      {row.coverChange == null
+                        ? t('intelligence.noData')
+                        : `${signed(row.coverChange, 1)} ${t('intelligence.points')}`}
+                      {row.coverChange != null && (
+                        <small>
+                          {t(
+                            row.trend === 'improved'
+                              ? 'intelligence.improving'
+                              : row.trend === 'declined'
+                                ? 'intelligence.declining'
+                                : 'intelligence.stable'
+                          )}
+                        </small>
+                      )}
+                    </span>
+                    <span role="cell">
+                      {row.trend === 'declined'
+                        ? t('intelligence.attentionReason')
+                        : t('intelligence.notFlagged')}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <p className="hint">{t('intelligence.insufficient')}</p>
+            )}
+            <p className="comparison-disclaimer">{t('intelligence.disclaimer')}</p>
+          </section>
 
           {selectedComparisons.length > 0 ? (
             <>

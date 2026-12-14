@@ -1,9 +1,18 @@
 import type { PeriodStats } from './stats'
 
+export const COVER_CHANGE_THRESHOLD = 5
+export const MIN_REGIONAL_COMPARISON_FARMS = 2
+
 export type ComparisonStatus =
   | 'improved'
   | 'declined'
   | 'unchanged'
+  | 'unknown'
+
+export type FarmPerformanceStatus =
+  | 'above'
+  | 'around'
+  | 'below'
   | 'unknown'
 
 export type FarmComparison = {
@@ -24,6 +33,27 @@ export type ComparisonRow = {
   farm: { id: string; name: string }
   stats?: [PeriodStats, PeriodStats]
   error?: string
+}
+
+export type FarmIntelligence = {
+  id: string
+  name: string
+  rank: number | null
+  status: FarmPerformanceStatus
+  currentCover: number | null
+  regionalCover: number | null
+  coverDifference: number | null
+  currentRain: number | null
+  regionalRain: number | null
+  rainDifference: number | null
+  trend: ComparisonStatus
+  coverChange: number | null
+}
+
+export type FarmIntelligenceSummary = {
+  regionalCover: number | null
+  regionalRain: number | null
+  farms: FarmIntelligence[]
 }
 
 export function buildFarmComparisons(rows: ComparisonRow[]): FarmComparison[] {
@@ -55,9 +85,9 @@ export function buildFarmComparisons(rows: ComparisonRow[]): FarmComparison[] {
     const status: ComparisonStatus =
       coverChange == null
         ? 'unknown'
-        : coverChange >= 5
+        : coverChange >= COVER_CHANGE_THRESHOLD
           ? 'improved'
-          : coverChange <= -5
+          : coverChange <= -COVER_CHANGE_THRESHOLD
             ? 'declined'
             : 'unchanged'
 
@@ -97,4 +127,90 @@ export function needsAttention(
   return comparisons
     .filter((row) => row.status === 'declined')
     .sort((a, b) => (a.coverChange ?? 0) - (b.coverChange ?? 0))
+}
+
+export function buildFarmIntelligence(
+  comparisons: FarmComparison[]
+): FarmIntelligenceSummary {
+  const mean = (values: number[]): number | null =>
+    values.length
+      ? values.reduce((sum, value) => sum + value, 0) / values.length
+      : null
+
+  const coverValues = comparisons
+    .map((row) => row.currentCover)
+    .filter((value): value is number => value != null)
+  const rainValues = comparisons
+    .map((row) => row.currentRain)
+    .filter((value): value is number => value != null)
+  const regionalCover =
+    coverValues.length >= MIN_REGIONAL_COMPARISON_FARMS
+      ? mean(coverValues)
+      : null
+  const regionalRain =
+    rainValues.length >= MIN_REGIONAL_COMPARISON_FARMS
+      ? mean(rainValues)
+      : null
+
+  const ranked = comparisons
+    .filter((row) => row.currentCover != null)
+    .sort((a, b) => (b.currentCover ?? -Infinity) - (a.currentCover ?? -Infinity))
+
+  const rankedIds = new Set(ranked.map((row) => row.id))
+  const farms = ranked.map((row, index) => {
+    const coverDifference =
+      row.currentCover != null && regionalCover != null
+        ? row.currentCover - regionalCover
+        : null
+    const status: FarmPerformanceStatus =
+      coverDifference == null
+        ? 'unknown'
+        : coverDifference >= COVER_CHANGE_THRESHOLD
+          ? 'above'
+          : coverDifference <= -COVER_CHANGE_THRESHOLD
+            ? 'below'
+            : 'around'
+
+    return {
+      id: row.id,
+      name: row.name,
+      rank: regionalCover != null ? index + 1 : null,
+      status,
+      currentCover: row.currentCover,
+      regionalCover,
+      coverDifference,
+      currentRain: row.currentRain,
+      regionalRain,
+      rainDifference:
+        row.currentRain != null && regionalRain != null
+          ? row.currentRain - regionalRain
+          : null,
+      trend: row.status,
+      coverChange: row.coverChange,
+    }
+  })
+
+  comparisons
+    .filter((row) => !rankedIds.has(row.id))
+    .forEach((row) => {
+      farms.push({
+        id: row.id,
+        name: row.name,
+        rank: null,
+        status: 'unknown',
+        currentCover: null,
+        regionalCover,
+        coverDifference: null,
+        currentRain: row.currentRain,
+        regionalRain,
+        rainDifference:
+          row.currentRain != null && regionalRain != null
+            ? row.currentRain - regionalRain
+            : null,
+        trend: row.status,
+        coverChange: row.coverChange,
+      })
+    })
+
+  return { regionalCover, regionalRain, farms }
 }
