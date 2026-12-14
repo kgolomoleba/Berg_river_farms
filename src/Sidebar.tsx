@@ -1,8 +1,7 @@
 import { useState } from 'react'
 import FarmMap, { type MapFocus } from './FarmMap'
-import Icon from './Icon'
-import { TOWNS } from './area'
-import { SG_SERVICE } from './boundaries'
+import Search from './Search'
+import { SG_SERVICE, type Division } from './boundaries'
 import { useDialog } from './Dialog'
 import type { Farm } from './farms'
 import type { MultiPolygon } from './geo'
@@ -25,6 +24,7 @@ type Props = {
   onLayerInput: (v: string) => void
   onSelect: (id: string) => void
   onMapClick: (lat: number, lon: number) => void
+  onFindNumber: (division: Division, number: string) => void
   onRemove: (f: Farm) => void
   onImport: (file: File | undefined) => void
 }
@@ -72,36 +72,13 @@ export default function Sidebar(p: Props) {
 
   return (
     <aside className="side" id="farms">
-      <div className="find">
-        <h2>{t('find.title')}</h2>
-        <div className="find-row">
-          <button
-            type="button"
-            className="primary big"
-            onClick={myLocation}
-            disabled={locating}
-          >
-            <Icon name="pin" />{' '}
-            {locating ? t('find.locating') : t('find.myLocation')}
-          </button>
-          <select
-            className="big"
-            aria-label={t('find.town')}
-            value=""
-            onChange={(e) => {
-              const town = TOWNS.find((x) => x.name === e.target.value)
-              if (town) goTo(town.lat, town.lon, 13)
-            }}
-          >
-            <option value="">{t('find.townPick')}</option>
-            {TOWNS.map((x) => (
-              <option key={x.name} value={x.name}>
-                {x.name}
-              </option>
-            ))}
-          </select>
-        </div>
-      </div>
+      <Search
+        onTown={(lat, lon) => goTo(lat, lon, 13)}
+        onFarm={p.onFindNumber}
+        onLocate={myLocation}
+        locating={locating}
+        busy={p.picking}
+      />
 
       <FarmMap
         farms={p.farms}
@@ -115,6 +92,7 @@ export default function Sidebar(p: Props) {
           map: t('map.label'),
           river: t('map.river'),
           area: t('map.area'),
+          zoomHint: t('map.zoomHint'),
         }}
         coverageRequest={coverageRequest}
       />

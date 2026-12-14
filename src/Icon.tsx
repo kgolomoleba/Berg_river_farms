@@ -19,6 +19,10 @@ export type IconName =
   | 'alertCircle'
   | 'minusCircle'
   | 'pencil'
+  | 'search'
+  | 'locate'
+  | 'map'
+  | 'sprout'
 
 export default function Icon({
   name,
@@ -147,6 +151,36 @@ export default function Icon({
       return (
         <svg {...common}>
           <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z" />
+        </svg>
+      )
+    case 'search':
+      return (
+        <svg {...common}>
+          <circle cx="11" cy="11" r="6.5" />
+          <path d="m20 20-4.2-4.2" />
+        </svg>
+      )
+    case 'locate':
+      return (
+        <svg {...common}>
+          <circle cx="12" cy="12" r="6.5" />
+          <circle cx="12" cy="12" r="2" fill="currentColor" />
+          <path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
+        </svg>
+      )
+    case 'sprout':
+      return (
+        <svg {...common}>
+          <path d="M12 21v-9" />
+          <path d="M12 13C12 9 9.5 7 5 7c0 4 2.5 6 7 6Z" />
+          <path d="M12 11c0-4 2.5-6.5 7-6.5 0 4.5-2.5 6.5-7 6.5Z" />
+        </svg>
+      )
+    case 'map':
+      return (
+        <svg {...common}>
+          <path d="M9 4 3 6.5v13L9 17l6 2.5 6-2.5v-13L15 6.5 9 4Z" />
+          <path d="M9 4v13M15 6.5v13" />
         </svg>
       )
     case 'minusCircle':

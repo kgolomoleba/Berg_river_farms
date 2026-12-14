@@ -15,6 +15,8 @@ import {
 } from './area'
 import {
   boundariesAt,
+  findFarmByNumber,
+  type Division,
   normaliseLayerUrl,
   readBoundaryFile,
   type BoundaryFeature,
@@ -206,6 +208,13 @@ function Main({ onLang }: { onLang: (l: Lang) => void }) {
       if (!kept.length) return false
       addFarms(kept)
       setSelectedId(kept[0].id)
+      // On a phone the farm opens above the map: bring it into view.
+      if (window.matchMedia?.('(max-width: 900px)').matches)
+        requestAnimationFrame(() =>
+          document
+            .querySelector('.main')
+            ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+        )
       for (const f of kept) autoSeason(f).catch(() => {})
       return true
     },
@@ -263,7 +272,9 @@ function Main({ onLang }: { onLang: (l: Lang) => void }) {
           t('find.add')
         )
         if (name) {
-          await add([{ id: store.newId(), name, lat, lon, source: 'map point' }])
+          await add([
+            { id: store.newId(), name, lat, lon, source: 'map point' },
+          ])
           setNotice(null)
         } else {
           setNotice({ text: t('find.boundaryError'), error: true })
@@ -273,6 +284,36 @@ function Main({ onLang }: { onLang: (l: Lang) => void }) {
       }
     },
     [layerUrl, add, dialog, picking, t]
+  )
+
+  /** Jump straight to a farm by its title-deed number ("750", "RE/750"). */
+  const onFindNumber = useCallback(
+    async (division: Division, number: string) => {
+      if (picking) return
+      setPicking(true)
+      setNotice(null)
+      try {
+        const found = await findFarmByNumber(division, number)
+        if (!found.length)
+          return setNotice({
+            text: t('find.numberNone', {
+              number: number.trim().toUpperCase(),
+              division: division[0] + division.slice(1).toLowerCase(),
+            }),
+            error: true,
+          })
+        const f = farmFromFeature(found[0], 'Cape Farm Mapper')
+        if (await add([f]))
+          setNotice({
+            text: t('find.added', { name: f.name, ha: fmtHa(f.areaHa) }),
+          })
+      } catch {
+        setNotice({ text: t('find.boundaryError'), error: true })
+      } finally {
+        setPicking(false)
+      }
+    },
+    [add, picking, t]
   )
 
   const onImport = async (file: File | undefined) => {
@@ -307,37 +348,31 @@ function Main({ onLang }: { onLang: (l: Lang) => void }) {
     <div className="app">
       <OfflineBanner />
       <header className="top">
-        <div className="top-row">
-          <div>
-            <h1>{t('app.title')}</h1>
-            <p className="tagline">{t('app.tagline')}</p>
+        <div className="brand">
+          <span className="brand-mark" aria-hidden="true">
+            <Icon name="sprout" />
+          </span>
+          <h1>{t('app.title')}</h1>
+        </div>
+        <div className="top-actions">
+          <div className="lang" role="group" aria-label="Language / Taal">
+            {(['en', 'af'] as const).map((l) => (
+              <button
+                key={l}
+                type="button"
+                className={lang === l ? 'on' : ''}
+                aria-pressed={lang === l}
+                title={l === 'en' ? 'English' : 'Afrikaans'}
+                lang={l}
+                onClick={() => onLang(l)}
+              >
+                {l.toUpperCase()}
+              </button>
+            ))}
           </div>
-          <div className="top-actions">
-            <div className="lang" role="group" aria-label="Language / Taal">
-              {(['en', 'af'] as const).map((l) => (
-                <button
-                  key={l}
-                  type="button"
-                  className={lang === l ? 'on' : ''}
-                  aria-pressed={lang === l}
-                  onClick={() => onLang(l)}
-                >
-                  {l === 'en' ? 'English' : 'Afrikaans'}
-                </button>
-              ))}
-            </div>
-            <Account session={session} />
-          </div>
+          <Account session={session} />
         </div>
       </header>
-
-      {selected && (
-        <PeriodControls
-          periods={periods}
-          onPreset={onPreset}
-          onCustom={setPeriods}
-        />
-      )}
 
       <div className={`layout ${selected ? 'has-farm' : ''}`}>
         <Sidebar
@@ -353,6 +388,7 @@ function Main({ onLang }: { onLang: (l: Lang) => void }) {
           onLayerInput={setLayerInput}
           onSelect={setSelectedId}
           onMapClick={onMapClick}
+          onFindNumber={onFindNumber}
           onRemove={removeFarm}
           onImport={onImport}
         />
@@ -360,6 +396,7 @@ function Main({ onLang }: { onLang: (l: Lang) => void }) {
         <main className="main">
           {!selected ? (
             <div className="empty welcome">
+              <p className="lead">{t('app.tagline')}</p>
               <h2>{t('welcome.title')}</h2>
               <ol>
                 <li>{t('welcome.1')}</li>
@@ -448,6 +485,13 @@ function Main({ onLang }: { onLang: (l: Lang) => void }) {
               <FarmView
                 key={selected.id}
                 farm={selected}
+                controls={
+                  <PeriodControls
+                    periods={periods}
+                    onPreset={onPreset}
+                    onCustom={setPeriods}
+                  />
+                }
                 periods={periods}
                 size={size}
                 onSize={setSize}
@@ -485,7 +529,10 @@ function Main({ onLang }: { onLang: (l: Lang) => void }) {
           )}
 
           <footer className="sources">
-            <p>{t('app.howItWorks')}</p>
+            <details>
+              <summary>{t('app.about')}</summary>
+              <p>{t('app.howItWorks')}</p>
+            </details>
           </footer>
         </main>
       </div>
