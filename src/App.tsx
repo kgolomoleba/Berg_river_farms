@@ -431,7 +431,7 @@ function Main({ onLang }: { onLang: (l: Lang) => void }) {
                 >
                   {t('nav.map')}
                 </button>
-                {farms.length > 1 && (
+                {farms.length > 0 && (
                   <button
                     type="button"
                     onClick={() =>
@@ -472,7 +472,7 @@ function Main({ onLang }: { onLang: (l: Lang) => void }) {
             </>
           )}
 
-          {farms.length > 1 && (
+          {farms.length > 0 && (
             <AllFarms
               farms={farms}
               periods={periods}
@@ -480,6 +480,7 @@ function Main({ onLang }: { onLang: (l: Lang) => void }) {
               size={size}
               disabled={!!invalid}
               onSelect={setSelectedId}
+              area={area}
             />
           )}
 

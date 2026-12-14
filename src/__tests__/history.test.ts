@@ -94,4 +94,13 @@ describe('monthlyWeather', () => {
   it('returns an empty array for no data', () => {
     expect(monthlyWeather([], [], [])).toEqual([])
   })
+  it('keeps rainfall unavailable instead of turning missing readings into zero', () => {
+    const out = monthlyWeather(
+      ['2024-01-01', '2024-01-02'],
+      [NaN, NaN],
+      [20, 21]
+    )
+    expect(out).toHaveLength(1)
+    expect(Number.isFinite(out[0].rain)).toBe(false)
+  })
 })

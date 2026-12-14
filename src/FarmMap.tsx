@@ -17,6 +17,7 @@ type Props = {
   area: MultiPolygon | null
   focus: MapFocus | null
   labels: { map: string; river: string; area: string }
+  coverageRequest: number
 }
 
 const toLatLng = (ring: [number, number][]) =>
@@ -31,6 +32,7 @@ export default function FarmMap({
   area,
   focus,
   labels,
+  coverageRequest,
 }: Props) {
   const el = useRef<HTMLDivElement>(null)
   const map = useRef<L.Map | null>(null)
@@ -202,6 +204,24 @@ export default function FarmMap({
     if (focus)
       map.current?.flyTo([focus.lat, focus.lon], focus.zoom, { duration: 0.8 })
   }, [focus])
+
+  useEffect(() => {
+    if (!coverageRequest) return
+    const m = map.current
+    if (!m || !farms.length) return
+    const points: [number, number][] = []
+    for (const farm of farms) {
+      if (farm.boundary) {
+        for (const polygon of farm.boundary)
+          for (const [lon, lat] of polygon[0])
+            points.push([lat, lon])
+      } else {
+        points.push([farm.lat, farm.lon])
+      }
+    }
+    if (points.length)
+      m.fitBounds(L.latLngBounds(points).pad(0.2), { maxZoom: 13 })
+  }, [coverageRequest, farms])
 
   return (
     <div className="map" ref={el} role="application" aria-label={labels.map} />

@@ -8,6 +8,8 @@ export type PeriodStats = {
   peakNdvi: number
   meanCover: number
   totalRain: number
+  /** Number of period days with a finite rainfall reading. */
+  rainDataDays?: number
   rainDays: number
   meanTmax: number
   hotDays: number
@@ -57,6 +59,7 @@ export function computeStats(w: DailyWeather, ndvi: NdviPoint[]): PeriodStats {
     peakNdvi: n.length ? Math.max(...n) : NaN,
     meanCover: mean(n.map(coverFromNdvi)),
     totalRain,
+    rainDataDays: w.rain.filter(Number.isFinite).length,
     rainDays: w.rain.filter((r) => r >= 1).length,
     meanTmax: mean(w.tmax),
     hotDays: w.tmax.filter((t) => t >= 35).length,
@@ -80,6 +83,7 @@ export function partialStats(
   if (!w)
     for (const k of [
       'totalRain',
+      'rainDataDays',
       'rainDays',
       'meanTmax',
       'hotDays',

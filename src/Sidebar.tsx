@@ -35,6 +35,7 @@ export default function Sidebar(p: Props) {
   const [filter, setFilter] = useState('')
   const [focus, setFocus] = useState<MapFocus | null>(null)
   const [locating, setLocating] = useState(false)
+  const [coverageRequest, setCoverageRequest] = useState(0)
   const [findMsg, setFindMsg] = useState<{
     text: string
     error?: boolean
@@ -115,7 +116,25 @@ export default function Sidebar(p: Props) {
           river: t('map.river'),
           area: t('map.area'),
         }}
+        coverageRequest={coverageRequest}
       />
+      <div className="map-tools">
+        <div className="map-legend" aria-label={t('map.legend')}>
+          <span><i className="selected" />{t('map.selected')}</span>
+          <span><i className="farm" />{t('map.farm')}</span>
+          {p.area && <span><i className="catchment" />{t('map.catchment')}</span>}
+          {p.river && <span><i className="river" />{t('map.river')}</span>}
+        </div>
+        {p.farms.length > 0 && (
+          <button
+            type="button"
+            className="coverage-button"
+            onClick={() => setCoverageRequest((value) => value + 1)}
+          >
+            {t('map.showCoverage')}
+          </button>
+        )}
+      </div>
       {message && (
         <p
           className={`notice small ${message.error ? 'error' : 'ok'}`}

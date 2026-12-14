@@ -31,11 +31,18 @@ export function monthlyWeather(
   rain: number[],
   tmax: number[]
 ): MonthlyWeather[] {
-  const byMonth = new Map<string, { rain: number; tmaxSum: number; tmaxN: number }>()
+  const byMonth = new Map<
+    string,
+    { rain: number; rainN: number; tmaxSum: number; tmaxN: number }
+  >()
   dates.forEach((d, i) => {
     const month = d.slice(0, 7)
-    const e = byMonth.get(month) ?? { rain: 0, tmaxSum: 0, tmaxN: 0 }
-    if (Number.isFinite(rain[i])) e.rain += rain[i]
+    const e =
+      byMonth.get(month) ?? { rain: 0, rainN: 0, tmaxSum: 0, tmaxN: 0 }
+    if (Number.isFinite(rain[i])) {
+      e.rain += rain[i]
+      e.rainN++
+    }
     if (Number.isFinite(tmax[i])) {
       e.tmaxSum += tmax[i]
       e.tmaxN++
@@ -46,7 +53,7 @@ export function monthlyWeather(
     .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
     .map(([month, e]) => ({
       month,
-      rain: e.rain,
+      rain: e.rainN ? e.rain : NaN,
       tmax: e.tmaxN ? e.tmaxSum / e.tmaxN : NaN,
     }))
 }
